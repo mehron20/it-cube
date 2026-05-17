@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Научная деятельность — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f36;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+        .logo i {
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 32px;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav a:hover {
+            color: white;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #1e3c72;
+            padding: 16px 24px;
+        }
+        .mobile-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        .hero-particles {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: particleMove 20s linear infinite;
+        }
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5%, 2%); }
+            50% { transform: translate(10%, 5%); }
+            75% { transform: translate(5%, 3%); }
+            100% { transform: translate(0, 0); }
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 8px 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .hero-badge i {
+            color: #fbbf24;
+            margin-right: 10px;
+        }
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+        .hero-title span {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(255,255,255,0.75);
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        .hero-wave {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .hero-wave svg {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 60px;
+        }
+        .publications-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 40px auto 0;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        .pub-stat {
+            text-align: center;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px 35px;
+            border-radius: 20px;
+        }
+        .pub-stat .number {
+            font-size: 36px;
+            font-weight: 800;
+            display: block;
+            color: white;
+        }
+        .pub-stat .label {
+            font-size: 14px;
+            opacity: 0.9;
+            color: white;
+        }
+        .publications-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .pub-tab {
+            padding: 12px 28px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #1f2937;
+        }
+        .pub-tab:hover {
+            border-color: #8b5cf6;
+            background: #f5f3ff;
+        }
+        .pub-tab.active {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-color: transparent;
+            color: white;
+        }
+        .publications-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        .publications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        .publication-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #8b5cf6;
+            display: flex;
+            flex-direction: column;
+        }
+        .publication-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.15);
+        }
+        .publication-card-header {
+            padding: 24px 24px 16px;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        }
+        .publication-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .publication-icon i {
+            font-size: 24px;
+            color: white;
+        }
+        .publication-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3c72;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        .publication-journal {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0e7ff;
+            color: #4338ca;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .publication-card-body {
+            padding: 16px 24px 24px;
+            flex: 1;
+        }
+        .publication-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .publication-meta i {
+            width: 18px;
+            color: #8b5cf6;
+        }
+        .publication-content {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .conference-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border-left: 4px solid #f59e0b;
+        }
+        .conference-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .conference-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 8px;
+        }
+        .conference-level {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #fef3c7;
+            color: #d97706;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .conference-details {
+            margin-top: 16px;
+        }
+        .conference-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .conference-detail i {
+            width: 20px;
+            color: #f59e0b;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 48px 0 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links h4, .footer-contacts h4 {
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links a {
+            display: block;
+            color: #9ca3af;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: white;
+        }
+        .footer-contacts p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #374151;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #6b7280;
+        }
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero-title {
+                font-size: 32px;
+            }
+            .publications-grid {
+                grid-template-columns: 1fr;
+            }
+            .pub-tab {
+                padding: 8px 20px;
+                font-size: 13px;
+            }
+            .header-inner {
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span>IT-КУБ</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html">Мероприятия</a>
+                <a href="publications.html" class="active">Наука</a>
+                <a href="schedule.html">Расписание</a>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вход</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Главная</a>
+        <a href="directions.html">Направления</a>
+        <a href="teachers.html">Сотрудники</a>
+        <a href="contests.html">Конкурсы</a>
+        <a href="events.html">Мероприятия</a>
+        <a href="publications.html">Наука</a>
+        <a href="schedule.html">Расписание</a>
+        <a href="login.html">Вход</a>
+    </div>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-particles"></div>
+            <div class="hero-container" style="position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <div class="hero-badge">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Научные достижения</span>
+                </div>
+                <h1 class="hero-title">Научная <span>деятельность</span></h1>
+                <p class="hero-subtitle">Публикации, конференции и исследовательские проекты нашего центра</p>
+                <div class="publications-stats" id="publicationsStats">
+                    <div class="pub-stat">
+                        <span class="number" id="statPublications">0</span>
+                        <span class="label">Публикаций</span>
+                    </div>
+                    <div class="pub-stat">
+                        <span class="number" id="statConferences">0</span>
+                        <span class="label">Конференций</span>
+                    </div>
+                    <div class="pub-stat">
+                        <span class="number" id="statAuthors">0</span>
+                        <span class="label">Авторов</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-wave">
+                <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+                    <path d="M0,0 C240,50 480,80 720,80 C960,80 1200,50 1440,0 L1440,100 L0,100 Z" fill="#f3f4f6"></path>
+                </svg>
+            </div>
+        </section>
+
+        <section style="padding: 60px 0;">
+            <div class="publications-container">
+                <div class="publications-tabs">
+                    <button class="pub-tab active" data-tab="publications">📄 Публикации</button>
+                    <button class="pub-tab" data-tab="conferences">🎤 Конференции</button>
+                </div>
+
+                <div id="publicationsTab" class="tab-content" style="display: block;">
+                    <div class="publications-grid" id="publicationsGrid">
+                        <div class="loading">Загрузка публикаций...</div>
+                    </div>
+                </div>
+
+                <div id="conferencesTab" class="tab-content" style="display: none;">
+                    <div class="publications-grid" id="conferencesGrid">
+                        <div class="loading">Загрузка конференций...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-info">
+                <div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+                <p>Центр цифрового образования детей</p>
+                <p>Ангарск, 2025</p>
+            </div>
+            <div class="footer-links">
+                <h4>Разделы</h4>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="schedule.html">Расписание</a>
+            </div>
+            <div class="footer-contacts">
+                <h4>Контакты</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Ленинградский пр-т, 13</p>
+                <p><i class="fas fa-phone"></i> +7 (901) 659-59-04</p>
+                <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>© 2025 IT-Куб. Все права защищены.</p></div>
+    </footer>
+
+    <script>
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+
+        // ========== ЗАГРУЗКА ПУБЛИКАЦИЙ ==========
+        async function loadPublications() {
+            const container = document.getElementById('publicationsGrid');
+            if (!container) return;
+            container.innerHTML = '<div class="loading">Загрузка публикаций...</div>';
+
+            try {
+                const [publications, employees] = await Promise.all([
+                    apiGet('getPublications'),
+                    apiGet('getEmployees')
+                ]);
+
+                if (!publications.length) {
+                    container.innerHTML = '<div class="loading">Нет публикаций</div>';
+                    return;
+                }
+
+                container.innerHTML = publications.map(pub => {
+                    const author = employees.find(e => e.id === pub.employee_id);
+                    return `
+                        <div class="publication-card">
+                            <div class="publication-card-header">
+                                <div class="publication-icon"><i class="fas fa-file-alt"></i></div>
+                                <div class="publication-title">${escapeHtml(pub.title)}</div>
+                                <div class="publication-journal">${escapeHtml(pub.journal || '—')}</div>
+                            </div>
+                            <div class="publication-card-body">
+                                <div class="publication-meta">
+                                    <span><i class="fas fa-calendar-alt"></i> ${pub.publication_year || '—'}</span>
+                                    <span><i class="fas fa-user"></i> ${author ? escapeHtml(author.full_name) : '—'}</span>
+                                </div>
+                                <div class="publication-content">${escapeHtml(pub.content ? pub.content.substring(0, 150) + '...' : '—')}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                console.error(e);
+                container.innerHTML = '<div class="loading">Ошибка загрузки публикаций</div>';
+            }
+        }
+
+        // ========== ЗАГРУЗКА КОНФЕРЕНЦИЙ ==========
+        async function loadConferences() {
+            const container = document.getElementById('conferencesGrid');
+            if (!container) return;
+            container.innerHTML = '<div class="loading">Загрузка конференций...</div>';
+
+            let conferencesData = null;
+            try {
+                const response = await fetch('api.php?action=getConferences');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.length) conferencesData = data;
+                }
+            } catch(e) {
+                console.warn('Не удалось загрузить конференции из БД, используем статические данные.');
+            }
+
+            // Если в БД нет конференций, показываем статические
+            if (!conferencesData || conferencesData.length === 0) {
+                conferencesData = [
+                    { name: "Образование будущего", date: "15.09.2024", level: "Всероссийская", location: "г. Москва", participants: 3 },
+                    { name: "Цифровые технологии в образовании", date: "25.01.2025", level: "Региональная", location: "г. Иркутск", participants: 2 },
+                    { name: "Инновации в IT", date: "10.04.2025", level: "Международная", location: "г. Санкт-Петербург", participants: 1 },
+                    { name: "Педагогика и технологии", date: "20.11.2024", level: "Региональная", location: "г. Ангарск", participants: 4 }
+                ];
+            }
+
+            if (conferencesData.length === 0) {
+                container.innerHTML = '<div class="loading">Конференции не найдены</div>';
+                return;
+            }
+
+            container.innerHTML = conferencesData.map(conf => `
+                <div class="conference-card">
+                    <i class="fas fa-microphone-alt" style="font-size: 32px; color: #f59e0b; margin-bottom: 16px; display: block;"></i>
+                    <div class="conference-title">${escapeHtml(conf.name)}</div>
+                    <div class="conference-level">${escapeHtml(conf.level)}</div>
+                    <div class="conference-details">
+                        <div class="conference-detail">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Дата: ${conf.date}</span>
+                        </div>
+                        <div class="conference-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Место: ${conf.location}</span>
+                        </div>
+                        <div class="conference-detail">
+                            <i class="fas fa-users"></i>
+                            <span>Участников от центра: ${conf.participants}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== ЗАГРУЗКА СТАТИСТИКИ ==========
+        async function loadStats() {
+            try {
+                const publications = await apiGet('getPublications');
+                const uniqueAuthors = new Set(publications.map(p => p.employee_id).filter(id => id));
+                document.getElementById('statPublications').textContent = publications.length;
+
+                // Статистика конференций
+                try {
+                    const confResp = await fetch('api.php?action=getConferences');
+                    if (confResp.ok) {
+                        const conferences = await confResp.json();
+                        document.getElementById('statConferences').textContent = conferences.length;
+                    } else {
+                        document.getElementById('statConferences').textContent = "4+";
+                    }
+                } catch(e) {
+                    document.getElementById('statConferences').textContent = "4+";
+                }
+
+                document.getElementById('statAuthors').textContent = uniqueAuthors.size;
+            } catch(e) {
+                console.error("Ошибка загрузки статистики:", e);
+                document.getElementById('statPublications').textContent = "0";
+                document.getElementById('statConferences').textContent = "0";
+                document.getElementById('statAuthors').textContent = "0";
+            }
+        }
+
+        // ========== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ==========
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.pub-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const publicationsTab = document.getElementById('publicationsTab');
+                    const conferencesTab = document.getElementById('conferencesTab');
+
+                    if (target === 'publications') {
+                        publicationsTab.style.display = 'block';
+                        conferencesTab.style.display = 'none';
+                        loadPublications();
+                    } else {
+                        publicationsTab.style.display = 'none';
+                        conferencesTab.style.display = 'block';
+                        loadConferences();
+                    }
+                });
+            });
+        }
+
+        // ========== МОБИЛЬНОЕ МЕНЮ ==========
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.style.display = mobileMenu.style.display === 'flex' ? 'none' : 'flex';
+                });
+            }
+        }
+
+        // ========== ЗАПУСК ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadStats();
+            await loadPublications();
+            await loadConferences();
+            setupTabs();
+            initMobileMenu();
+        });
+    </script>
+</body>
+</html>

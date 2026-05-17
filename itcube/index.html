@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT-Куб | Центр цифрового образования детей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f36;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+        .logo i {
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 32px;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav a:hover {
+            color: white;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #1e3c72;
+            padding: 16px 24px;
+        }
+        .mobile-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: particleMove 20s linear infinite;
+        }
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5%, 2%); }
+            50% { transform: translate(10%, 5%); }
+            75% { transform: translate(5%, 3%); }
+            100% { transform: translate(0, 0); }
+        }
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            transition: transform 0.3s;
+        }
+        .stat:hover {
+            transform: translateY(-5px);
+        }
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            display: block;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .btn-primary {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 14px 40px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 48px;
+            color: #1e3c72;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #4b5563;
+            line-height: 1.7;
+        }
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .feature:hover {
+            background: #e0e7ff;
+            transform: translateX(5px);
+        }
+        .feature i {
+            color: #667eea;
+            font-size: 20px;
+        }
+        .about-image {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            padding: 40px;
+            border-radius: 30px;
+        }
+        .about-image i {
+            font-size: 180px;
+            color: #667eea;
+            opacity: 0.7;
+        }
+        .directions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .direction-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .direction-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .direction-card i {
+            font-size: 56px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+        .direction-card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        .direction-card p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .text-center {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .map-section {
+            padding: 60px 0;
+            background: #f3f4f6;
+        }
+        .map-container {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .map-container iframe {
+            display: block;
+            border: 0;
+        }
+        .map-title {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #1e3c72;
+        }
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .achievement-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .achievement-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        .achievement-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.15);
+        }
+        .achievement-card i {
+            font-size: 52px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+        .achievement-card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        .card-hint {
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #667eea;
+            opacity: 0.7;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 48px 0 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links h4, .footer-contacts h4 {
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links a {
+            display: block;
+            color: #9ca3af;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: white;
+        }
+        .footer-contacts p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #374151;
+        }
+        .loading-spinner {
+            text-align: center;
+            padding: 60px;
+            color: #6b7280;
+        }
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero h1 {
+                font-size: 36px;
+            }
+            .hero-stats {
+                gap: 16px;
+                flex-direction: column;
+                align-items: center;
+            }
+            .about-grid {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+            }
+            .features-list {
+                grid-template-columns: 1fr;
+            }
+            .directions-grid {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+            }
+            .achievements-grid {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+            }
+            .header-inner {
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span>IT-КУБ</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="active">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html">Мероприятия</a>
+                <a href="publications.html">Наука</a>
+                <a href="schedule.html">Расписание</a>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вход</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Главная</a>
+        <a href="directions.html">Направления</a>
+        <a href="teachers.html">Сотрудники</a>
+        <a href="contests.html">Конкурсы</a>
+        <a href="events.html">Мероприятия</a>
+        <a href="publications.html">Наука</a>
+        <a href="schedule.html">Расписание</a>
+        <a href="login.html">Вход</a>
+    </div>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <h1>IT-КУБ</h1>
+                <p>Центр цифрового образования детей в Ангарске</p>
+                <div class="hero-stats" id="heroStats">
+                    <div class="stat"><span class="stat-number" id="statDirections">—</span><span class="stat-label">Направлений</span></div>
+                    <div class="stat"><span class="stat-number" id="statTeachers">—</span><span class="stat-label">Педагогов</span></div>
+                    <div class="stat"><span class="stat-number" id="statStudents">—</span><span class="stat-label">Учеников</span></div>
+                    <div class="stat"><span class="stat-number" id="statContests">—</span><span class="stat-label">Конкурсов</span></div>
+                </div>
+                <a href="directions.html" class="btn-primary">Выбрать направление</a>
+            </div>
+        </section>
+
+        <section class="about">
+            <div class="container" style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <h2 class="section-title">О центре</h2>
+                <div class="about-grid">
+                    <div class="about-text">
+                        <p>IT-куб — это современный центр цифрового образования, где дети и подростки осваивают востребованные IT-профессии.</p>
+                        <p>Мы не просто учим программированию — мы развиваем логическое мышление, креативность и умение работать в команде.</p>
+                        <div class="features-list">
+                            <div class="feature"><i class="fas fa-chalkboard-user"></i><span>Опытные педагоги-практики</span></div>
+                            <div class="feature"><i class="fas fa-laptop-code"></i><span>Современное оборудование</span></div>
+                            <div class="feature"><i class="fas fa-trophy"></i><span>Участие в конкурсах и хакатонах</span></div>
+                            <div class="feature"><i class="fas fa-certificate"></i><span>Сертификаты и дипломы</span></div>
+                        </div>
+                    </div>
+                    <div class="about-image"><i class="fas fa-cube"></i></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="directions-preview">
+            <div class="container" style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <h2 class="section-title">Направления обучения</h2>
+                <div class="directions-grid" id="directionsGrid"></div>
+                <div class="text-center"><a href="directions.html" class="btn-outline" style="border: 2px solid #667eea; color: #667eea; background: transparent; padding: 10px 30px; border-radius: 40px; text-decoration: none;">Все направления →</a></div>
+            </div>
+        </section>
+
+        <section class="map-section">
+            <div class="container" style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <h2 class="map-title">Как нас найти</h2>
+                <div class="map-container">
+                    <iframe 
+                        src="https://yandex.ru/map-widget/v1/?um=constructor%3A1&source=constructor" 
+                        width="100%" 
+                        height="400" 
+                        frameborder="0"
+                        style="border:0; display: block;">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <section class="achievements" style="padding: 60px 0;">
+            <div class="container" style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <h2 class="section-title">Наши мероприятия</h2>
+                <p style="text-align: center; color: #6b7280; margin-bottom: 48px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                    Мы проводим профпробы, мастер-классы и образовательные события для школьников, педагогов и всех, кто интересуется IT
+                </p>
+                <div class="achievements-grid">
+                    <div class="achievement-card" onclick="location.href='events.html'" style="cursor: pointer;">
+                        <i class="fas fa-briefcase"></i>
+                        <h3>Профпробы</h3>
+                        <p>Помогаем школьникам попробовать себя в IT-профессиях</p>
+                        <span class="card-hint">Узнать больше →</span>
+                    </div>
+                    <div class="achievement-card" onclick="location.href='events.html'" style="cursor: pointer;">
+                        <i class="fas fa-chalkboard-user"></i>
+                        <h3>Мастер-классы для школьников</h3>
+                        <p>Практические занятия по программированию и робототехнике</p>
+                        <span class="card-hint">Узнать больше →</span>
+                    </div>
+                    <div class="achievement-card" onclick="location.href='events.html'" style="cursor: pointer;">
+                        <i class="fas fa-users"></i>
+                        <h3>Мастер-классы для педагогов</h3>
+                        <p>Обмен опытом и повышение квалификации</p>
+                        <span class="card-hint">Узнать больше →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-info">
+                <div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+                <p>Центр цифрового образования детей</p>
+                <p>Ангарск, 2025</p>
+            </div>
+            <div class="footer-links">
+                <h4>Разделы</h4>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="schedule.html">Расписание</a>
+            </div>
+            <div class="footer-contacts">
+                <h4>Контакты</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Ленинградский пр-т, 13</p>
+                <p><i class="fas fa-phone"></i> +7 (901) 659-59-04</p>
+                <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>© 2025 IT-Куб. Все права защищены.</p></div>
+    </footer>
+
+    <script>
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+
+        // ========== ЗАГРУЗКА СТАТИСТИКИ ==========
+        async function loadStats() {
+            const [directions, employees, students, contests] = await Promise.all([
+                apiGet('getDirections'),
+                apiGet('getEmployees'),
+                apiGet('getStudents'),
+                apiGet('getContests')
+            ]);
+
+            const teachers = employees.filter(e => e.position && e.position.includes('Педагог'));
+
+            document.getElementById('statDirections').innerText = directions.length || 0;
+            document.getElementById('statTeachers').innerText = teachers.length || 0;
+            document.getElementById('statStudents').innerText = students.length || 0;
+            document.getElementById('statContests').innerText = contests.length || 0;
+        }
+
+        // ========== ЗАГРУЗКА НАПРАВЛЕНИЙ (4 штуки) ==========
+        async function loadDirections() {
+            const grid = document.getElementById('directionsGrid');
+            if (!grid) return;
+            grid.innerHTML = '<div class="loading-spinner">Загрузка направлений...</div>';
+
+            const directions = await apiGet('getDirections');
+            
+            if (!directions.length) {
+                grid.innerHTML = '<div class="loading-spinner">Нет направлений</div>';
+                return;
+            }
+
+            const previewDirections = directions.slice(0, 4);
+            grid.innerHTML = previewDirections.map(dir => {
+                let iconClass = 'fas ' + (dir.icon || 'fa-code');
+                if (dir.icon === 'fa-python') iconClass = 'fab fa-python';
+                return `
+                    <div class="direction-card" onclick="location.href='directions.html'">
+                        <i class="${iconClass}"></i>
+                        <h3>${escapeHtml(dir.name)}</h3>
+                        <p>${escapeHtml(dir.description || 'Изучайте современные IT-технологии')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========== МОБИЛЬНОЕ МЕНЮ ==========
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.style.display = mobileMenu.style.display === 'flex' ? 'none' : 'flex';
+                });
+            }
+        }
+
+        // ========== ЗАПУСК ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadStats();
+            await loadDirections();
+            initMobileMenu();
+        });
+    </script>
+</body>
+</html>

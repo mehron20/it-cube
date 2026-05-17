@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет педагога — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ===== СТИЛИ (полностью сохранены, только добавлены новые) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .nav { display: flex; gap: 24px; flex-wrap: wrap; }
+        .nav a { color: white; text-decoration: none; font-weight: 500; }
+        .nav a:hover { opacity: 0.8; }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: white; color: #1e3c72; }
+        
+        /* Уведомления */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            margin-right: 10px;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .notifications-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            max-height: 500px;
+            overflow: hidden;
+        }
+        .notifications-panel.active { display: flex; }
+        .notifications-header {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notifications-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .notification-item:hover { background: #f8fafc; }
+        .notification-item.unread { background: #eff6ff; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-avatar i { font-size: 50px; color: white; }
+        .profile-name { font-size: 24px; font-weight: 700; color: #1e3c72; }
+        .profile-info { color: #6b7280; margin-top: 8px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-number { font-size: 42px; font-weight: 800; color: #667eea; }
+        .stat-label { color: #6b7280; margin-top: 8px; }
+        
+        h3 { margin: 30px 0 20px; color: #1e3c72; }
+        
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .group-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .group-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .group-name { font-size: 18px; font-weight: 700; color: #1e3c72; margin-bottom: 8px; }
+        .group-detail { font-size: 14px; color: #6b7280; margin: 5px 0; }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .uniform-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .uniform-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+        }
+        .uniform-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .uniform-table tr:hover td { background: #f8fafc; }
+        
+        .btn-edit {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-edit:hover { background: #2563eb; }
+        .google-cal-btn {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+        .google-cal-btn:hover { color: #2563eb; }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .achievement-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid #f59e0b;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .achievement-title { font-weight: 700; color: #1e3c72; margin-bottom: 8px; }
+        .achievement-date { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+        .achievement-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #fef3c7;
+            color: #d97706;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* Блок повышения квалификации */
+        .qualification-block {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .qualification-title { font-size: 20px; font-weight: 700; color: #1e3c72; margin-bottom: 20px; }
+        .course-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .course-name { font-weight: 600; }
+        .course-date { font-size: 13px; color: #6b7280; }
+        .course-status {
+            background: #d1fae5;
+            color: #059669;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .btn-message {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 15px;
+        }
+        .btn-message:hover { background: #d97706; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+        }
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        .modal-buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-save { background: #10b981; color: white; border: none; padding: 12px; border-radius: 12px; cursor: pointer; flex: 1; }
+        .btn-cancel { background: #f3f4f6; color: #6b7280; border: none; padding: 12px; border-radius: 12px; cursor: pointer; flex: 1; }
+        .students-list { max-height: 300px; overflow-y: auto; margin-top: 15px; }
+        .student-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .footer { background: #1f2937; color: #9ca3af; text-align: center; padding: 30px; margin-top: 60px; }
+        
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .groups-grid { grid-template-columns: 1fr; }
+            .header-inner { flex-direction: column; }
+            .notifications-panel { width: calc(100% - 40px); right: 20px; left: 20px; }
+        }
+	
+	.tabs-container {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+.tab-btn {
+    padding: 10px 24px;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+.tab-btn.active {
+    background: #1e3c72;
+    color: white;
+}
+.tab-content {
+    display: none;
+}
+.tab-content.active {
+    display: block;
+}
+    </style>
+</head>
+<body>
+    <!-- Панель уведомлений -->
+    <div id="notificationsPanel" class="notifications-panel">
+        <div class="notifications-header">
+            <span><i class="fas fa-bell"></i> Уведомления</span>
+            <i class="fas fa-times" onclick="toggleNotificationsPanel()" style="cursor:pointer"></i>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+            </nav>
+            <div class="auth-buttons" style="display:flex; align-items:center; gap:15px">
+                <div class="notification-bell" onclick="toggleNotificationsPanel()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+                </div>
+                <span style="color:white;"><i class="fas fa-chalkboard-user"></i> Личный кабинет</span>
+                <a href="javascript:logout()" class="btn-outline">Выйти</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-avatar"><i class="fas fa-chalkboard-user"></i></div>
+            <div>
+                <div class="profile-name" id="teacherName">Загрузка...</div>
+                <div class="profile-info" id="teacherInfo"></div>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-number">-</div><div class="stat-label">Групп</div></div>
+            <div class="stat-card"><div class="stat-number">-</div><div class="stat-label">Учеников</div></div>
+            <div class="stat-card"><div class="stat-number">-</div><div class="stat-label">Часов/неделю</div></div>
+        </div>
+
+        <button class="btn-add" onclick="openAchievementModal()"><i class="fas fa-plus"></i> Добавить достижение</button>
+        <button class="btn-message" onclick="openMessageModal()"><i class="fas fa-envelope"></i> Сообщить методисту</button>
+
+       <div class="tabs-container">
+    <button class="tab-btn active" data-tab="schedule">📅 Расписание и группы</button>
+    <button class="tab-btn" data-tab="achievements">🏆 Достижения</button>
+    <button class="tab-btn" data-tab="portfolio">📁 Моё портфолио</button>
+</div>
+
+<div id="tab-schedule" class="tab-content active">
+    <h3><i class="fas fa-users"></i> Мои группы</h3>
+    <div class="groups-grid" id="groupsGrid">Загрузка...</div>
+
+    <h3><i class="fas fa-calendar-alt"></i> Расписание занятий</h3>
+    <div class="table-wrapper">
+        <table class="uniform-table">
+            <thead><tr><th>День недели</th><th>Время</th><th>Группа</th><th>Кабинет</th><th>Тема занятия</th><th>Действия</th></tr></thead>
+            <tbody id="scheduleBody"><tr><td colspan="6" style="text-align:center">Загрузка...<\/td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-achievements" class="tab-content">
+    <h3><i class="fas fa-trophy"></i> Мои достижения</h3>
+    <div class="achievements-grid" id="achievementsGrid">Загрузка...</div>
+</div>
+
+<div id="tab-portfolio" class="tab-content"></div>
+        <h3><i class="fas fa-trophy"></i> Мои достижения</h3>
+        <div class="achievements-grid" id="achievementsGrid">Загрузка...</div>
+
+        <!-- Блок повышения квалификации -->
+        <div class="qualification-block" id="qualificationBlock">
+            <div class="qualification-title"><i class="fas fa-graduation-cap"></i> Повышение квалификации</div>
+            <div id="coursesContent">Загрузка...</div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления достижения -->
+    <div id="achievementModal" class="modal">
+        <div class="modal-content">
+            <h3>🏆 Добавить достижение</h3>
+            <input type="text" id="achTitle" placeholder="Название достижения" required>
+            <input type="date" id="achDate" required>
+            <select id="achType">
+                <option value="diploma">🏅 Диплом</option>
+                <option value="certificate">📜 Сертификат</option>
+                <option value="gratitude">🙏 Благодарность</option>
+                <option value="publication">📚 Публикация</option>
+                <option value="other">✨ Другое</option>
+            </select>
+            <textarea id="achDesc" rows="3" placeholder="Описание"></textarea>
+            <div class="modal-buttons">
+                <button class="btn-save" onclick="saveAchievement()">Сохранить</button>
+                <button class="btn-cancel" onclick="closeAchievementModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для списка учеников группы -->
+    <div id="studentsModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalGroupTitle">Список учеников</h3>
+            <div id="studentsListContent" class="students-list"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeStudentsModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для отправки сообщения методисту -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <h3>✉️ Сообщение методисту</h3>
+            <textarea id="messageText" rows="5" placeholder="Опишите ваш вопрос или сообщение..."></textarea>
+            <div class="modal-buttons">
+                <button class="btn-save" onclick="sendTeacherMessage()">Отправить</button>
+                <button class="btn-cancel" onclick="closeMessageModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><p>© 2025 IT-Куб. Все права защищены.</p></footer>
+
+    <script>
+        let currentTeacherId = null;
+        let notifications = [];
+        let allGroupsData = [];
+        let allEnrollmentsData = [];
+        let allStudentsData = [];
+
+        // ========== УВЕДОМЛЕНИЯ (серверные) ==========
+        async function loadNotifications() {
+            const data = await apiGet(`getTeacherNotifications&teacher_id=${currentTeacherId}`);
+            notifications = data || [];
+            updateNotificationBadge();
+            renderNotificationsList();
+        }
+        function updateNotificationBadge() {
+            const unread = notifications.filter(n => !n.is_read).length;
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 99 ? '99+' : unread; }
+                else badge.style.display = 'none';
+            }
+        }
+        function renderNotificationsList() {
+            const container = document.getElementById('notificationsList');
+            if (!container) return;
+            if (notifications.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>'; return; }
+            let html = '';
+            for (const n of notifications) {
+                html += `<div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="markNotificationRead(${n.id})">
+                    <strong>${escapeHtml(n.title)}</strong><br>
+                    <small>${escapeHtml(n.message)}</small><br>
+                    <small>${new Date(n.created_at).toLocaleDateString('ru-RU')}</small>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+        async function markNotificationRead(id) {
+            await apiCall('markTeacherNotificationRead', 'PUT', null, id);
+            const n = notifications.find(n => n.id === id);
+            if (n) n.is_read = 1;
+            updateNotificationBadge();
+            renderNotificationsList();
+        }
+        function toggleNotificationsPanel() {
+            const panel = document.getElementById('notificationsPanel');
+            if (panel) panel.classList.toggle('active');
+        }
+        async function sendServerNotification(title, message) {
+            await apiCall('addTeacherNotification', 'POST', { teacher_id: currentTeacherId, title, message });
+            await loadNotifications();
+        }
+
+        // ========== API ВСПОМОГАТЕЛЬНЫЕ ==========
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+        async function apiCall(action, method = 'GET', data = null, id = null) {
+            let url = `api.php?action=${action}`;
+            if (id && (method === 'PUT' || method === 'DELETE')) url += `&id=${id}`;
+            const options = { method, headers: { 'Content-Type': 'application/json' } };
+            if (data && (method === 'POST' || method === 'PUT')) options.body = JSON.stringify(data);
+            try {
+                const resp = await fetch(url, options);
+                return await resp.json();
+            } catch(e) { console.error(e); return null; }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        // ========== ЗАГРУЗКА ДАННЫХ ПЕДАГОГА ==========
+        async function loadTeacherData() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || (user.role !== 'teacher' && user.role !== 'methodist')) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentTeacherId = user.employeeId || user.id;
+
+            const [employees, groups, schedule, enrollments, achievements, classrooms, completions, qualificationPlan, students, allCourses] = await Promise.all([
+                apiGet('getEmployees'),
+                apiGet('getGroups'),
+                apiGet('getSchedule'),
+                apiGet('getGroupEnrollments'),
+                apiGet('getTeacherAchievements'),
+                apiGet('getClassrooms'),
+                apiGet('getCourseCompletions'),
+                apiGet('getQualificationPlan'),
+                apiGet('getStudents'),
+                apiGet('getAdvancedTrainingCourses')
+            ]);
+
+            const teacher = employees.find(e => e.id == currentTeacherId);
+            if (teacher) {
+                document.getElementById('teacherName').innerText = teacher.full_name;
+                const startYear = teacher.start_date ? new Date(teacher.start_date).getFullYear() : 2020;
+                const experience = new Date().getFullYear() - startYear;
+                document.getElementById('teacherInfo').innerHTML = `<i class="fas fa-briefcase"></i> ${teacher.position || 'Педагог'} &nbsp;|&nbsp; <i class="fas fa-calendar-alt"></i> Стаж: ${experience} лет`;
+            }
+
+            // Занятия педагога
+            const myLessons = schedule.filter(l => l.employee_id == currentTeacherId);
+            const myGroupIds = [...new Set(myLessons.map(l => l.group_id))];
+            const myGroups = groups.filter(g => myGroupIds.includes(g.id));
+
+            let studentsCount = 0;
+            for (const groupId of myGroupIds) {
+                studentsCount += enrollments.filter(e => e.group_id == groupId && !e.end_date).length;
+            }
+            const weeklyHours = myLessons.length * 1.5;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${myGroups.length}</div><div class="stat-label">Групп</div></div>
+                <div class="stat-card"><div class="stat-number">${studentsCount}</div><div class="stat-label">Учеников</div></div>
+                <div class="stat-card"><div class="stat-number">${weeklyHours}</div><div class="stat-label">Часов/неделю</div></div>
+            `;
+
+            allGroupsData = myGroups;
+            allEnrollmentsData = enrollments;
+            allStudentsData = students;
+
+            // Группы
+            if (myGroups.length === 0) {
+                document.getElementById('groupsGrid').innerHTML = '<div style="text-align:center; padding:20px;">Нет групп</div>';
+            } else {
+                document.getElementById('groupsGrid').innerHTML = myGroups.map(g => `
+                    <div class="group-card" onclick="showGroupStudents(${g.id}, '${escapeHtml(g.name)}')">
+                        <div class="group-name">${escapeHtml(g.name)}</div>
+                        <div class="group-detail"><i class="fas fa-calendar"></i> Год набора: ${g.enrollment_year || '—'}</div>
+                        <div class="group-detail"><i class="fas fa-users"></i> Нажмите, чтобы увидеть учеников</div>
+                    </div>
+                `).join('');
+            }
+
+            // Расписание с Google Календарём
+            if (myLessons.length === 0) {
+                document.getElementById('scheduleBody').innerHTML = '<tr><td colspan="6" style="text-align:center">Нет занятий<\/td></tr>';
+            } else {
+                const weekOrder = { 'Понедельник':1, 'Вторник':2, 'Среда':3, 'Четверг':4, 'Пятница':5, 'Суббота':6 };
+                myLessons.sort((a,b) => (weekOrder[a.weekday]||7) - (weekOrder[b.weekday]||7));
+                
+                document.getElementById('scheduleBody').innerHTML = myLessons.map(l => {
+                    const group = groups.find(g => g.id === l.group_id);
+                    const classroom = classrooms.find(c => c.id === l.classroom_id);
+                    const googleUrl = generateGoogleCalendarUrl(l, group);
+                    return `
+                        </table>
+                            <td><span class="badge">${escapeHtml(l.weekday || '—')}</span></td>
+                            <td>${l.start_time || '—'} — ${l.end_time || '—'} <a href="${googleUrl}" target="_blank" class="google-cal-btn" title="Добавить в Google Календарь"><i class="fab fa-google"></i> Добавить</a></td>
+                            <td>${group ? escapeHtml(group.name) : '—'}</td>
+                            <td>${classroom ? escapeHtml(classroom.number) : '—'}</td>
+                            <td>${escapeHtml(l.topic || '—')}</td>
+                            <td><button class="btn-edit" onclick="editLessonTopic(${l.id})"><i class="fas fa-edit"></i> Ред.</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Достижения
+            const myAchievements = achievements.filter(a => a.teacher_id == currentTeacherId);
+            const typeLabels = { diploma: '🏅 Диплом', certificate: '📜 Сертификат', gratitude: '🙏 Благодарность', publication: '📚 Публикация', other: '✨ Другое' };
+            if (myAchievements.length === 0) {
+                document.getElementById('achievementsGrid').innerHTML = '<div style="text-align:center; padding:20px;">Нет достижений</div>';
+            } else {
+                document.getElementById('achievementsGrid').innerHTML = myAchievements.map(a => `
+                    <div class="achievement-card">
+                        <div class="achievement-title">${escapeHtml(a.title)}</div>
+                        <div class="achievement-date">${a.date || '—'}</div>
+                        <div>${a.description ? escapeHtml(a.description.substring(0, 100)) : '—'}</div>
+                        <div><span class="achievement-badge">${typeLabels[a.type] || a.type}</span></div>
+                        <button class="btn-delete" onclick="deleteAchievement(${a.id})"><i class="fas fa-trash"></i> Удалить</button>
+                    </div>
+                `).join('');
+            }
+
+            // Блок повышения квалификации с полными названиями курсов
+            await renderQualificationBlock(completions, qualificationPlan, allCourses);
+            await loadNotifications();
+		setupTabs();
+        }
+
+        function generateGoogleCalendarUrl(lesson, group) {
+            const today = new Date();
+            const weekdays = { 'Понедельник':1, 'Вторник':2, 'Среда':3, 'Четверг':4, 'Пятница':5, 'Суббота':6 };
+            let targetDay = weekdays[lesson.weekday] || 1;
+            let currentDay = today.getDay();
+            if (currentDay === 0) currentDay = 7;
+            let diff = targetDay - currentDay;
+            let eventDate = new Date(today);
+            eventDate.setDate(today.getDate() + diff);
+            
+            let startDateTime = new Date(eventDate);
+            let [startHour, startMinute] = (lesson.start_time || '10:00').split(':');
+            startDateTime.setHours(parseInt(startHour), parseInt(startMinute));
+            let endDateTime = new Date(eventDate);
+            let [endHour, endMinute] = (lesson.end_time || '11:30').split(':');
+            endDateTime.setHours(parseInt(endHour), parseInt(endMinute));
+            
+            const formatGoogleDate = (date) => date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const startStr = formatGoogleDate(startDateTime);
+            const endStr = formatGoogleDate(endDateTime);
+            const title = encodeURIComponent(lesson.topic || 'Занятие');
+            const details = encodeURIComponent(`Группа: ${group ? group.name : ''}\nПреподаватель: ${lesson.employee_id}`);
+            const location = encodeURIComponent('IT-Куб, г. Ангарск, ул. 17-й квартал, 15');
+            return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}&location=${location}`;
+        }
+
+        async function renderQualificationBlock(completions, qualificationPlan, allCourses) {
+            const container = document.getElementById('coursesContent');
+            const myCompletions = completions.filter(c => c.employee_id == currentTeacherId);
+            const myPlans = qualificationPlan.filter(p => p.employee_id == currentTeacherId);
+            let html = '';
+            
+            if (myCompletions.length > 0) {
+                html += '<div class="qualification-title" style="font-size:16px; margin-top:0;">✅ Пройденные курсы:</div><div class="courses-list">';
+                for (const c of myCompletions) {
+                    const course = allCourses.find(crs => crs.id == c.course_id);
+                    const courseName = course ? course.name : `Курс #${c.course_id}`;
+                    html += `<div class="course-item"><span class="course-name">${escapeHtml(courseName)}</span><span class="course-date">${c.start_date || ''} — ${c.end_date || ''}</span><span class="course-status">${c.doc_type || 'Удостоверение'}</span></div>`;
+                }
+                html += '</div>';
+            } else {
+                html += '<div>Нет пройденных курсов</div>';
+            }
+            
+            if (myPlans.length > 0) {
+                html += '<div class="qualification-title" style="font-size:16px; margin-top:20px;">📅 Запланированные курсы:</div><div class="courses-list">';
+                for (const p of myPlans) {
+                    const course = allCourses.find(crs => crs.id == p.course_id);
+                    const courseName = course ? course.name : `Курс #${p.course_id}`;
+                    html += `<div class="course-item"><span class="course-name">${escapeHtml(courseName)}</span><span class="course-date">План: ${p.planned_date || '—'}</span><span class="course-status">${p.status === 'completed' ? 'Выполнено' : 'Запланировано'}</span></div>`;
+                }
+                html += '</div>';
+            } else {
+                html += '<div>Нет запланированных курсов</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function showGroupStudents(groupId, groupName) {
+            const enrollments = allEnrollmentsData.filter(e => e.group_id == groupId && !e.end_date);
+            const students = allStudentsData.filter(s => enrollments.some(e => e.student_id == s.id));
+            document.getElementById('modalGroupTitle').innerHTML = `👥 Ученики группы "${escapeHtml(groupName)}"`;
+            const listDiv = document.getElementById('studentsListContent');
+            if (students.length === 0) {
+                listDiv.innerHTML = '<div style="text-align:center; padding:20px;">Нет учеников</div>';
+            } else {
+                let html = '';
+                for (const s of students) {
+                    html += `<div class="student-row"><span>${escapeHtml(s.full_name)}</span><span>${s.phone || ''}</span></div>`;
+                }
+                listDiv.innerHTML = html;
+            }
+            document.getElementById('studentsModal').style.display = 'flex';
+        }
+        function closeStudentsModal() {
+            document.getElementById('studentsModal').style.display = 'none';
+        }
+
+        async function editLessonTopic(lessonId) {
+            const newTopic = prompt('Введите новую тему занятия:');
+            if (!newTopic || !newTopic.trim()) return;
+            try {
+                await fetch(`api.php?action=updateSchedule&id=${lessonId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: newTopic.trim() })
+                });
+                alert('Тема обновлена');
+                loadTeacherData();
+                await sendServerNotification('Изменение расписания', `Тема занятия обновлена на "${newTopic}"`);
+            } catch(e) { alert('Ошибка обновления'); }
+        }
+
+        // Достижения
+        function openAchievementModal() {
+            document.getElementById('achTitle').value = '';
+            document.getElementById('achDate').value = new Date().toISOString().slice(0,10);
+            document.getElementById('achType').value = 'diploma';
+            document.getElementById('achDesc').value = '';
+            document.getElementById('achievementModal').style.display = 'flex';
+        }
+        function closeAchievementModal() {
+            document.getElementById('achievementModal').style.display = 'none';
+        }
+        async function saveAchievement() {
+            const title = document.getElementById('achTitle').value.trim();
+            const date = document.getElementById('achDate').value;
+            const type = document.getElementById('achType').value;
+            const description = document.getElementById('achDesc').value;
+            if (!title || !date) { alert('Заполните название и дату'); return; }
+            const result = await fetch('api.php?action=addTeacherAchievement', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    teacher_id: currentTeacherId,
+                    title: title,
+                    date: date,
+                    type: type,
+                    description: description,
+                    source: ''
+                })
+            });
+            const data = await result.json();
+            if (data.success) {
+                alert('Достижение добавлено');
+                closeAchievementModal();
+                loadTeacherData();
+                await sendServerNotification('Новое достижение', `Вы добавили достижение "${title}"`);
+            } else { alert('Ошибка добавления'); }
+        }
+        async function deleteAchievement(id) {
+            if (!confirm('Удалить достижение?')) return;
+            const result = await fetch(`api.php?action=deleteTeacherAchievement&id=${id}`, { method: 'DELETE' });
+            const data = await result.json();
+            if (data.success) {
+                alert('Достижение удалено');
+                loadTeacherData();
+            } else { alert('Ошибка удаления'); }
+        }
+
+        // Сообщение методисту
+        function openMessageModal() {
+            document.getElementById('messageText').value = '';
+            document.getElementById('messageModal').style.display = 'flex';
+        }
+        function closeMessageModal() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+        async function sendTeacherMessage() {
+            const message = document.getElementById('messageText').value.trim();
+            if (!message) { alert('Введите текст сообщения'); return; }
+            const result = await apiCall('sendTeacherMessage', 'POST', { teacher_id: currentTeacherId, message: message });
+            if (result && result.success) {
+                alert('Сообщение отправлено методисту');
+                closeMessageModal();
+                await sendServerNotification('Сообщение отправлено', 'Ваше сообщение методисту принято.');
+            } else { alert('Ошибка отправки'); }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTeacherData();
+        });
+
+	// Переключение вкладок
+function setupTabs() {
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById(`tab-${target}`).classList.add('active');
+            if (target === 'portfolio') loadPortfolio();
+        });
+    });
+}
+
+// Загрузка портфолио
+async function loadPortfolio() {
+    const container = document.getElementById('tab-portfolio');
+    if (!container) return;
+    container.innerHTML = '<div class="loading">Загрузка портфолио...</div>';
+    try {
+        const data = await apiGet(`getTeacherPortfolio&teacher_id=${currentTeacherId}`);
+        if (!data) { container.innerHTML = '<div class="info-item">Нет данных</div>'; return; }
+        let html = '';
+        
+        // Курсы ПК
+        if (data.courses?.length) {
+            html += `<div class="section-title"><i class="fas fa-graduation-cap"></i> Курсы повышения квалификации</div>
+                     <div class="table-wrapper"><table class="uniform-table"><thead><tr><th>Название</th><th>Организатор</th><th>Дата</th><th>Часы</th><th>Документ</th></tr></thead><tbody>`;
+            for (const c of data.courses) {
+                html += `<tr>
+                            <td>${escapeHtml(c.course_name)}</td>
+                            <td>${escapeHtml(c.organizer)}</td>
+                            <td>${c.start_date} — ${c.end_date}</td>
+                            <td>${c.hours}</td>
+                            <td>${c.doc_type} ${c.doc_number}</td>
+                         </tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        
+        // Публикации
+        if (data.publications?.length) {
+            html += `<div class="section-title"><i class="fas fa-file-alt"></i> Публикации</div>
+                     <div class="table-wrapper"><table class="uniform-table"><thead><tr><th>Название</th><th>Журнал</th><th>Год</th></tr></thead><tbody>`;
+            for (const p of data.publications) {
+                html += `<tr><td>${escapeHtml(p.title)}</td><td>${escapeHtml(p.journal)}</td><td>${p.publication_year}</td></tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        
+        // Методические разработки
+        if (data.developments?.length) {
+            html += `<div class="section-title"><i class="fas fa-folder-open"></i> Методические разработки</div>
+                     <div class="table-wrapper"><table class="uniform-table"><thead><tr><th>Название</th><th>Тип</th><th>Статус</th></tr></thead><tbody>`;
+            for (const d of data.developments) {
+                let statusText = d.status === 'approved' ? '✅ Утверждено' : (d.status === 'review' ? 'На рецензии' : 'Черновик');
+                html += `<tr><td>${escapeHtml(d.title)}</td><td>${escapeHtml(d.type)}</td><td>${statusText}</td></tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        
+        // Участие в конкурсах
+        if (data.contestParticipations?.length) {
+            html += `<div class="section-title"><i class="fas fa-trophy"></i> Участие в конкурсах</div>
+                     <div class="table-wrapper"><table class="uniform-table"><thead><tr><th>Конкурс</th><th>Дата</th><th>Результат</th><th>Награда</th></tr></thead><tbody>`;
+            for (const cp of data.contestParticipations) {
+                html += `<tr>
+                            <td>${escapeHtml(cp.contest_name)}</td>
+                            <td>${cp.date}</td>
+                            <td>${escapeHtml(cp.result)}</td>
+                            <td>${escapeHtml(cp.award)}</td>
+                         </tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        
+        // Достижения (награды)
+        if (data.achievements?.length) {
+            html += `<div class="section-title"><i class="fas fa-medal"></i> Награды и грамоты</div>
+                     <div class="table-wrapper"><table class="uniform-table"><thead></td><th>Название</th><th>Дата</th><th>Тип</th><th>Источник</th></tr></thead><tbody>`;
+            for (const a of data.achievements) {
+                html += `<tr>
+                            <td>${escapeHtml(a.title)}</td>
+                            <td>${a.date}</td>
+                            <td>${a.type}</td>
+                            <td>${escapeHtml(a.source)}</td>
+                         </tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        
+        if (!html) html = '<div class="info-item">Нет данных для портфолио</div>';
+        container.innerHTML = html;
+    } catch(e) {
+        console.error(e);
+        container.innerHTML = '<div class="info-item">Ошибка загрузки портфолио</div>';
+    }
+}
+    </script>
+</body>
+</html>

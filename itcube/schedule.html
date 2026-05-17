@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание занятий — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f36;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+        .logo i {
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 32px;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav a:hover {
+            color: white;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #1e3c72;
+            padding: 16px 24px;
+        }
+        .mobile-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .schedule-hero {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        .schedule-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: particleMove 20s linear infinite;
+        }
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5%, 2%); }
+            50% { transform: translate(10%, 5%); }
+            75% { transform: translate(5%, 3%); }
+            100% { transform: translate(0, 0); }
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 8px 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .hero-badge i {
+            color: #fbbf24;
+            margin-right: 10px;
+        }
+        .schedule-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+        .schedule-hero h1 span {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .schedule-hero p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.75);
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        .filters-container {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .filters-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .filter-group:last-child {
+            margin-bottom: 0;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f3f4f6;
+            border: 2px solid transparent;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+        .filter-btn:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+            color: #1f2937;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 10px rgba(102,126,234,0.3);
+        }
+        .reset-filters {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .reset-filters:hover {
+            background: #dc2626;
+        }
+        .schedule-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        .schedule-table-wrapper {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .schedule-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .schedule-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+            transition: background 0.2s;
+        }
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+        .schedule-table tr:hover td {
+            background: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-monday { background: #dbeafe; color: #2563eb; }
+        .badge-tuesday { background: #fef3c7; color: #d97706; }
+        .badge-wednesday { background: #ede9fe; color: #7c3aed; }
+        .badge-thursday { background: #fee2e2; color: #dc2626; }
+        .badge-friday { background: #d1fae5; color: #059669; }
+        .badge-saturday { background: #fce7f3; color: #db2777; }
+        .badge-group {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+        .badge-classroom {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .badge-teacher {
+            background: #f3f4f6;
+            color: #374151;
+            font-weight: 500;
+        }
+        .time-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 48px 0 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links h4, .footer-contacts h4 {
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links a {
+            display: block;
+            color: #9ca3af;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: white;
+        }
+        .footer-contacts p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #374151;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #6b7280;
+        }
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .schedule-hero h1 {
+                font-size: 32px;
+            }
+            .schedule-table th, .schedule-table td {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+            .filter-btn {
+                padding: 6px 14px;
+                font-size: 12px;
+            }
+            .header-inner {
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span>IT-КУБ</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html">Мероприятия</a>
+                <a href="publications.html">Наука</a>
+                <a href="schedule.html" class="active">Расписание</a>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вход</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Главная</a>
+        <a href="directions.html">Направления</a>
+        <a href="teachers.html">Сотрудники</a>
+        <a href="contests.html">Конкурсы</a>
+        <a href="events.html">Мероприятия</a>
+        <a href="publications.html">Наука</a>
+        <a href="schedule.html">Расписание</a>
+        <a href="login.html">Вход</a>
+    </div>
+
+    <main>
+        <section class="schedule-hero">
+            <div class="schedule-hero-content" style="position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <div class="hero-badge">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Учебный процесс</span>
+                </div>
+                <h1>Расписание <span>занятий</span></h1>
+                <p>Актуальное расписание групп Центра цифрового образования «IT-Куб»</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="schedule-container">
+                <div class="filters-container">
+                    <div class="filters-title"><i class="fas fa-filter"></i> Фильтры</div>
+                    <div class="filter-group" id="groupFilters">
+                        <button class="filter-btn active" data-group="all">Все группы</button>
+                    </div>
+                    <div class="filter-group" id="dayFilters">
+                        <button class="filter-btn active" data-day="all">Все дни</button>
+                    </div>
+                    <button class="reset-filters" onclick="resetFilters()"><i class="fas fa-times"></i> Сбросить</button>
+                </div>
+
+                <div class="schedule-table-wrapper">
+                    <table class="schedule-table" id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th>День недели</th>
+                                <th>Время</th>
+                                <th>Группа</th>
+                                <th>Преподаватель</th>
+                                <th>Аудитория</th>
+                                <th>Тема занятия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <tr><td colspan="6" class="loading">Загрузка расписания...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-info">
+                <div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+                <p>Центр цифрового образования детей</p>
+                <p>Ангарск, 2025</p>
+            </div>
+            <div class="footer-links">
+                <h4>Разделы</h4>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="schedule.html">Расписание</a>
+            </div>
+            <div class="footer-contacts">
+                <h4>Контакты</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Ленинградский пр-т, 13</p>
+                <p><i class="fas fa-phone"></i> +7 (901) 659-59-04</p>
+                <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>© 2025 IT-Куб. Все права защищены.</p></div>
+    </footer>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let currentGroupFilter = 'all';
+        let currentDayFilter = 'all';
+        let allGroups = [];
+        let allSchedule = [];
+        let allEmployees = [];
+        let allClassrooms = [];
+
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+
+        function getBadgeClass(weekday) {
+            switch(weekday) {
+                case 'Понедельник': return 'badge-monday';
+                case 'Вторник': return 'badge-tuesday';
+                case 'Среда': return 'badge-wednesday';
+                case 'Четверг': return 'badge-thursday';
+                case 'Пятница': return 'badge-friday';
+                case 'Суббота': return 'badge-saturday';
+                default: return '';
+            }
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ФИЛЬТРОВ ==========
+        async function initFilters() {
+            // Загружаем группы
+            const groups = await apiGet('getGroups');
+            allGroups = groups || [];
+
+            const groupContainer = document.getElementById('groupFilters');
+            // Сохраняем кнопку "Все группы"
+            const allGroupsBtn = groupContainer.querySelector('.filter-btn[data-group="all"]');
+            groupContainer.innerHTML = '';
+            groupContainer.appendChild(allGroupsBtn);
+
+            // Добавляем кнопки для каждой группы
+            allGroups.forEach(group => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.setAttribute('data-group', group.id);
+                btn.textContent = group.name;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#groupFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentGroupFilter = group.id;
+                    renderSchedule();
+                });
+                groupContainer.appendChild(btn);
+            });
+
+            // Обработчик для кнопки "Все группы"
+            if (allGroupsBtn) {
+                allGroupsBtn.addEventListener('click', () => {
+                    document.querySelectorAll('#groupFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                    allGroupsBtn.classList.add('active');
+                    currentGroupFilter = 'all';
+                    renderSchedule();
+                });
+            }
+
+            // Дни недели – статические
+            const dayContainer = document.getElementById('dayFilters');
+            const days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+            // Сохраняем кнопку "Все дни"
+            const allDaysBtn = dayContainer.querySelector('.filter-btn[data-day="all"]');
+            dayContainer.innerHTML = '';
+            dayContainer.appendChild(allDaysBtn);
+            days.forEach(day => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.setAttribute('data-day', day);
+                btn.textContent = day;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#dayFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentDayFilter = day;
+                    renderSchedule();
+                });
+                dayContainer.appendChild(btn);
+            });
+
+            if (allDaysBtn) {
+                allDaysBtn.addEventListener('click', () => {
+                    document.querySelectorAll('#dayFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                    allDaysBtn.classList.add('active');
+                    currentDayFilter = 'all';
+                    renderSchedule();
+                });
+            }
+        }
+
+        function resetFilters() {
+            currentGroupFilter = 'all';
+            currentDayFilter = 'all';
+            
+            const allGroupsBtn = document.querySelector('#groupFilters .filter-btn[data-group="all"]');
+            if (allGroupsBtn) {
+                document.querySelectorAll('#groupFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                allGroupsBtn.classList.add('active');
+            }
+            
+            const allDaysBtn = document.querySelector('#dayFilters .filter-btn[data-day="all"]');
+            if (allDaysBtn) {
+                document.querySelectorAll('#dayFilters .filter-btn').forEach(b => b.classList.remove('active'));
+                allDaysBtn.classList.add('active');
+            }
+            
+            renderSchedule();
+        }
+
+        // ========== РЕНДЕР РАСПИСАНИЯ ==========
+        async function renderSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            if (!tbody) return;
+            tbody.innerHTML = '<tr><td colspan="6" class="loading">Загрузка расписания...</td></tr>';
+
+            try {
+                const [schedule, groups, employees, classrooms] = await Promise.all([
+                    apiGet('getSchedule'),
+                    apiGet('getGroups'),
+                    apiGet('getEmployees'),
+                    apiGet('getClassrooms')
+                ]);
+
+                allSchedule = schedule;
+                allEmployees = employees;
+                allClassrooms = classrooms;
+
+                if (!allSchedule.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="loading">Нет расписания</td></tr>';
+                    return;
+                }
+
+                // Фильтрация по группе
+                let filteredSchedule = allSchedule;
+                if (currentGroupFilter !== 'all') {
+                    filteredSchedule = filteredSchedule.filter(lesson => lesson.group_id == currentGroupFilter);
+                }
+                
+                // Фильтрация по дню
+                if (currentDayFilter !== 'all') {
+                    filteredSchedule = filteredSchedule.filter(lesson => lesson.weekday === currentDayFilter);
+                }
+
+                if (filteredSchedule.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="loading">Нет занятий по выбранным фильтрам</td></tr>';
+                    return;
+                }
+
+                // Сортировка по дням недели
+                const weekOrder = { 'Понедельник':1, 'Вторник':2, 'Среда':3, 'Четверг':4, 'Пятница':5, 'Суббота':6 };
+                filteredSchedule.sort((a,b) => (weekOrder[a.weekday]||7) - (weekOrder[b.weekday]||7));
+
+                tbody.innerHTML = filteredSchedule.map(lesson => {
+                    const group = groups.find(g => g.id === lesson.group_id);
+                    const teacher = employees.find(e => e.id === lesson.employee_id);
+                    const classroom = classrooms.find(c => c.id === lesson.classroom_id);
+                    return `
+                        <tr>
+                            <td><span class="badge ${getBadgeClass(lesson.weekday)}">${escapeHtml(lesson.weekday)}</span></td>
+                            <td class="time-cell">${escapeHtml(lesson.start_time || '—')} – ${escapeHtml(lesson.end_time || '—')}</td>
+                            <td><span class="badge badge-group">${group ? escapeHtml(group.name) : '—'}</span></td>
+                            <td><span class="badge badge-teacher">${teacher ? escapeHtml(teacher.full_name) : '—'}</span></td>
+                            <td><span class="badge badge-classroom">${classroom ? escapeHtml(classroom.number) : (lesson.classroom_id || '—')}</span></td>
+                            <td>${escapeHtml(lesson.topic || '—')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch(e) {
+                console.error(e);
+                tbody.innerHTML = '<tr><td colspan="6" class="loading">Ошибка загрузки данных</td></tr>';
+            }
+        }
+
+        // ========== МОБИЛЬНОЕ МЕНЮ ==========
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.style.display = mobileMenu.style.display === 'flex' ? 'none' : 'flex';
+                });
+            }
+        }
+
+        // ========== ЗАПУСК ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initFilters();
+            await renderSchedule();
+            initMobileMenu();
+        });
+    </script>
+</body>
+</html>

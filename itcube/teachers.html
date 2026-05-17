@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сотрудники — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; color: #1a1f36; }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; color: white; }
+        .logo i { font-size: 28px; }
+        .nav { display: flex; gap: 32px; }
+        .nav a { color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav a:hover { color: white; }
+        .nav a.active { color: white; border-bottom: 2px solid white; padding-bottom: 4px; }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: white; color: #1e3c72; }
+        .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .mobile-menu { display: none; flex-direction: column; background: #1e3c72; padding: 16px 24px; }
+        .mobile-menu a { color: white; text-decoration: none; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .hero-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        .hero-particles {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: particleMove 20s linear infinite;
+        }
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5%, 2%); }
+            50% { transform: translate(10%, 5%); }
+            75% { transform: translate(5%, 3%); }
+            100% { transform: translate(0, 0); }
+        }
+        .hero-container { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 8px 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .hero-badge i { color: #fbbf24; margin-right: 10px; }
+        .hero-title { font-size: 48px; font-weight: 800; color: white; margin-bottom: 16px; letter-spacing: -1px; }
+        .hero-title span { background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-subtitle { font-size: 18px; color: rgba(255,255,255,0.75); max-width: 600px; margin: 0 auto 30px; line-height: 1.6; }
+        .hero-wave { position: absolute; bottom: -1px; left: 0; width: 100%; overflow: hidden; line-height: 0; }
+        .hero-wave svg { position: relative; display: block; width: 100%; height: 60px; }
+        .teachers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 32px;
+            padding: 40px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .teacher-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 0 28px 0;
+        }
+        .teacher-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.15);
+        }
+        .teacher-photo {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 360px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+            margin-bottom: 20px;
+        }
+        .teacher-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .teacher-card:hover .teacher-photo img {
+            transform: scale(1.03);
+        }
+        .teacher-info { padding: 0 20px; width: 100%; }
+        .teacher-name { font-size: 20px; font-weight: 700; color: #1e3c72; margin-bottom: 8px; line-height: 1.3; }
+        .teacher-position {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .teacher-cert {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #2563eb;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            background: #eff6ff;
+            padding: 6px 14px;
+            border-radius: 30px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .teacher-cert:hover {
+            background: #2563eb;
+            color: white;
+        }
+        .teacher-cert i {
+            font-size: 12px;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 48px 0 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: white; margin-bottom: 16px; }
+        .footer-links h4, .footer-contacts h4 { color: white; margin-bottom: 16px; }
+        .footer-links a { display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px; transition: color 0.3s; }
+        .footer-links a:hover { color: white; }
+        .footer-contacts p { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .footer-bottom { text-align: center; padding-top: 24px; border-top: 1px solid #374151; }
+        .loading { text-align: center; padding: 60px; color: #6b7280; font-size: 18px; }
+        @media (max-width: 768px) {
+            .nav { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero-title { font-size: 32px; }
+            .teachers-grid { grid-template-columns: 1fr; padding: 20px; gap: 24px; }
+            .header-inner { padding: 16px 20px; }
+            .teacher-photo { max-height: 280px; }
+            .teacher-name { font-size: 18px; }
+        }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .teachers-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html" class="active">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html">Мероприятия</a>
+                <a href="publications.html">Наука</a>
+                <a href="schedule.html">Расписание</a>
+            </nav>
+            <div class="auth-buttons"><a href="login.html" class="btn-outline">Вход</a></div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Главная</a>
+        <a href="directions.html">Направления</a>
+        <a href="teachers.html">Сотрудники</a>
+        <a href="contests.html">Конкурсы</a>
+        <a href="events.html">Мероприятия</a>
+        <a href="publications.html">Наука</a>
+        <a href="schedule.html">Расписание</a>
+        <a href="login.html">Вход</a>
+    </div>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-particles"></div>
+            <div class="hero-container">
+                <div class="hero-badge"><i class="fas fa-users"></i><span>Наша команда</span></div>
+                <h1 class="hero-title">Наши <span>сотрудники</span></h1>
+                <p class="hero-subtitle">Профессионалы, которые вдохновляют на создание и делятся знаниями</p>
+            </div>
+            <div class="hero-wave">
+                <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+                    <path d="M0,0 C240,50 480,80 720,80 C960,80 1200,50 1440,0 L1440,100 L0,100 Z" fill="#f3f4f6"></path>
+                </svg>
+            </div>
+        </section>
+
+        <section>
+            <div class="teachers-grid" id="teachersGrid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-info">
+                <div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+                <p>Центр цифрового образования детей</p>
+                <p style="margin-top: 12px; font-size: 13px;">г. Ангарск, ул. 17-й квартал, 15</p>
+            </div>
+            <div class="footer-links">
+                <h4>Разделы</h4>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="schedule.html">Расписание</a>
+                <a href="events.html">Мероприятия</a>
+            </div>
+            <div class="footer-contacts">
+                <h4>Контакты</h4>
+                <p><i class="fas fa-phone-alt"></i> +7 (3955) 123-456</p>
+                <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+                <p><i class="fas fa-clock"></i> Пн-Пт: 09:00 - 18:00</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>© 2025 IT-Куб. Центр цифрового образования детей.</p></div>
+    </footer>
+
+    <script>
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+
+        // Функция для получения ссылки на сертификат (все сотрудники ведут на один файл)
+        function getCertificateFileName(employeeName, employeeId) {
+            return 'kursy.pdf';
+        }
+
+        async function renderTeachers() {
+            const container = document.getElementById('teachersGrid');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Загрузка сотрудников...</div>';
+
+            try {
+                const employees = await apiGet('getEmployees');
+
+                if (!employees || !employees.length) {
+                    container.innerHTML = '<div class="loading"><i class="fas fa-users-slash"></i> Нет данных о сотрудниках</div>';
+                    return;
+                }
+
+                // Массив с правильными фотографиями для каждого сотрудника на основе предоставленных данных
+                const employeePhotos = {
+                    1: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_13-29-55-682x1024.jpg',
+                    2: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_12-58-48-682x1024.jpg',
+                    3: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_14-17-52-683x1024.jpg',
+                    4: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_16-18-55-683x1024.jpg',
+                    5: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_12-45-28-682x1024.jpg',
+                    6: 'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_14-38-54-683x1024.jpg',
+                    7: 'https://itcube-38.ru/wp-content/uploads/2025/11/dsc01395-683x1024.jpg'
+                };
+
+                // Резервные фото на случай отсутствия ID
+                const fallbackPhotos = [
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_13-29-55-682x1024.jpg',
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_12-58-48-682x1024.jpg',
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_14-17-52-683x1024.jpg',
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_16-18-55-683x1024.jpg',
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_12-45-28-682x1024.jpg',
+                    'https://itcube-38.ru/wp-content/uploads/2025/11/photo_2025-11-25_14-38-54-683x1024.jpg'
+                ];
+
+                container.innerHTML = employees.map((emp, idx) => {
+                    // Определяем URL фотографии
+                    let photoUrl = emp.photo_url;
+                    
+                    // Если photo_url отсутствует или является телефоном, используем правильное фото из маппинга
+                    if (!photoUrl || photoUrl.match(/[\+\d\s\-\(\)]{8,}/) || photoUrl.length < 10) {
+                        photoUrl = employeePhotos[emp.id];
+                        if (!photoUrl) {
+                            // Если нет в маппинге, используем по индексу
+                            photoUrl = fallbackPhotos[idx % fallbackPhotos.length];
+                        }
+                    }
+                    
+                    // Получаем ссылку на сертификат
+                    const certLink = getCertificateFileName(emp.full_name, emp.id);
+                    
+                    // Формируем инициалы для аватара-заглушки
+                    let initials = '?';
+                    if (emp.full_name) {
+                        const nameParts = emp.full_name.split(' ');
+                        if (nameParts.length >= 2) {
+                            initials = nameParts[0].charAt(0) + nameParts[1].charAt(0);
+                        } else {
+                            initials = emp.full_name.charAt(0);
+                        }
+                    }
+                    
+                    // Определяем отображаемую должность
+                    let positionText = emp.position || 'Педагог дополнительного образования';
+                    // Сокращаем длинные должности для красоты
+                    if (positionText.length > 35) {
+                        positionText = positionText.substring(0, 32) + '...';
+                    }
+                    
+                    return `
+                        <div class="teacher-card">
+                            <div class="teacher-photo">
+                                <img src="${photoUrl}" 
+                                     alt="${escapeHtml(emp.full_name)}" 
+                                     loading="lazy"
+                                     onerror="this.src='https://ui-avatars.com/api/?background=1e3c72&color=fff&rounded=true&size=300&bold=true&fontsize=0.33&name=${encodeURIComponent(emp.full_name || '?')}'">
+                            </div>
+                            <div class="teacher-info">
+                                <h3 class="teacher-name">${escapeHtml(emp.full_name)}</h3>
+                                <span class="teacher-position">${escapeHtml(positionText)}</span>
+                                <a href="${certLink}" target="_blank" class="teacher-cert">
+                                    <i class="fas fa-graduation-cap"></i> Курсовая подготовка работника
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                console.error('Ошибка рендеринга сотрудников:', e);
+                container.innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle"></i> Ошибка загрузки данных. Пожалуйста, обновите страницу.</div>';
+            }
+        }
+
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    const isVisible = mobileMenu.style.display === 'flex';
+                    mobileMenu.style.display = isVisible ? 'none' : 'flex';
+                });
+            }
+        }
+
+        // Добавляем обработку кликов по ссылкам сертификатов с аналитикой (опционально)
+        function initCertificateTracking() {
+            document.addEventListener('click', (e) => {
+                const certLink = e.target.closest('.teacher-cert');
+                if (certLink) {
+                    console.log('Открытие сертификата курсовой подготовки:', certLink.href);
+                    // Здесь можно добавить отправку аналитики при желании
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await renderTeachers();
+            initMobileMenu();
+            initCertificateTracking();
+        });
+    </script>
+</body>
+</html>

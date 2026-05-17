@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Методический кабинет — IT-Куб | Ангарск</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f36;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-icon i {
+            font-size: 22px;
+            color: white;
+        }
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+        .logo-text span {
+            color: #60a5fa;
+        }
+        .nav {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            color: white;
+        }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            margin-right: 10px;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .notifications-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            max-height: 500px;
+            overflow: hidden;
+        }
+        .notifications-panel.active {
+            display: flex;
+        }
+        .notifications-header {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notifications-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+        .notification-item.unread {
+            background: #eff6ff;
+        }
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .user-avatar i {
+            font-size: 22px;
+            color: white;
+        }
+        .user-name {
+            color: white;
+            font-weight: 500;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .methodist-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 40px;
+        }
+        .welcome-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 24px;
+            padding: 28px 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f2b4d;
+            margin-bottom: 8px;
+        }
+        .welcome-subtitle {
+            color: #64748b;
+            font-size: 15px;
+        }
+        .welcome-subtitle i {
+            margin-right: 6px;
+            color: #3b82f6;
+        }
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-export {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-export:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        .btn-export-word {
+            background: #1e3c72;
+        }
+        .btn-export-word:hover {
+            background: #0f2b4d;
+        }
+        .btn-print {
+            background: #8b5cf6;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+        .btn-print:hover {
+            background: #7c3aed;
+        }
+        .tabs-container {
+            background: white;
+            border-radius: 20px;
+            padding: 8px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tab-btn i {
+            font-size: 16px;
+        }
+        .tab-btn:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0f2b4d, #1a3a5f);
+            color: white;
+            box-shadow: 0 4px 12px rgba(15,43,77,0.2);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .stat-icon i {
+            font-size: 24px;
+            color: #4f46e5;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #0f2b4d;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .section-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f2b4d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 32px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .data-table th {
+            background: #f8fafc;
+            color: #1e293b;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+        .data-table tr:hover td {
+            background: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-approved {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .badge-draft {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .badge-planned {
+            background: #e0e7ff;
+            color: #4f46e5;
+        }
+        .badge-gold {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .badge-silver {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+        .badge-bronze {
+            background: #fde68a;
+            color: #b45309;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+        .empty-state p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #94a3b8;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .modal-content label {
+            font-weight: 600;
+            margin-top: 12px;
+            display: block;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+        .btn-save {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-cancel {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-edit {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 2px;
+        }
+        .btn-add {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .recommendation-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #10b981;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .recommendation-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f2b4d;
+            margin-bottom: 8px;
+        }
+        .recommendation-meta {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .recommendation-content {
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        .rating-star {
+            color: #fbbf24;
+        }
+        .footer {
+            background: #0f2b4d;
+            color: #94a3b8;
+            text-align: center;
+            padding: 32px;
+            margin-top: 60px;
+        }
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px 20px;
+            }
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+            .methodist-container {
+                padding: 20px;
+            }
+            .welcome-title {
+                font-size: 22px;
+            }
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            .export-buttons {
+                justify-content: center;
+            }
+            .notifications-panel {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #portfolioModal, #portfolioModal * {
+                visibility: visible;
+            }
+            #portfolioModal {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+            }
+            .modal-content {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            .btn-print, .btn-cancel, .modal-header button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notificationsPanel" class="notifications-panel">
+    <div class="notifications-header">
+        <span><i class="fas fa-bell"></i> Уведомления</span>
+        <i class="fas fa-times" onclick="toggleNotificationsPanel()" style="cursor:pointer"></i>
+    </div>
+    <div class="notifications-list" id="notificationsList">
+        <div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>
+    </div>
+</div>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-cube"></i></div>
+            <div class="logo-text">IT-<span>КУБ</span></div>
+        </div>
+        <nav class="nav">
+            <a href="index.html"><i class="fas fa-home"></i> Главная</a>
+            <a href="directions.html"><i class="fas fa-layer-group"></i> Направления</a>
+            <a href="teachers.html"><i class="fas fa-users"></i> Сотрудники</a>
+            <a href="contests.html"><i class="fas fa-trophy"></i> Конкурсы</a>
+            <a href="events.html"><i class="fas fa-calendar-alt"></i> Мероприятия</a>
+            <a href="schedule.html"><i class="fas fa-calendar-week"></i> Расписание</a>
+        </nav>
+        <div class="user-info">
+            <div class="notification-bell" onclick="toggleNotificationsPanel()">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+            </div>
+            <div class="user-avatar"><i class="fas fa-chalkboard-user"></i></div>
+            <span class="user-name" id="userName">Методист</span>
+            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </div>
+</header>
+
+<div class="methodist-container">
+    <div class="welcome-card">
+        <h1 class="welcome-title">Методический кабинет</h1>
+        <div class="welcome-subtitle">
+            <i class="fas fa-calendar-alt"></i> Управление учебным процессом и методической работой
+        </div>
+    </div>
+
+    <div class="export-buttons">
+        <button class="btn-export btn-export-word" onclick="exportToWord('loadSection', 'Нагрузка_педагогов')"><i class="fas fa-file-word"></i> Нагрузка педагогов</button>
+        <button class="btn-print" onclick="printSection('loadSection', 'Нагрузка педагогов')"><i class="fas fa-file-pdf"></i> PDF (Нагрузка)</button>
+        <button class="btn-export btn-export-word" onclick="exportToWord('qualificationSection', 'Повышение_квалификации')"><i class="fas fa-file-word"></i> Квалификация</button>
+        <button class="btn-print" onclick="printSection('qualificationSection', 'Повышение квалификации')"><i class="fas fa-file-pdf"></i> PDF (Квалификация)</button>
+        <button class="btn-export btn-export-word" onclick="exportToWord('publicationsSection', 'Публикации')"><i class="fas fa-file-word"></i> Публикации</button>
+        <button class="btn-export btn-export-word" onclick="exportToWord('contestsSection', 'Конкурсы')"><i class="fas fa-file-word"></i> Конкурсы</button>
+        <button class="btn-export btn-export-word" onclick="exportToWord('eventsSection', 'Мероприятия')"><i class="fas fa-file-word"></i> Мероприятия</button>
+        <button class="btn-export btn-export-word" onclick="exportToWord('studentsSection', 'Занятость_учащихся')"><i class="fas fa-file-word"></i> Занятость учащихся</button>
+        <button class="btn-export btn-export-pdf" onclick="exportAllToWord()"><i class="fas fa-file-pdf"></i> Полный отчёт (DOC)</button>
+        <button class="btn-print" onclick="printAllSections()"><i class="fas fa-file-pdf"></i> Полный отчёт (PDF)</button>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="reports"><i class="fas fa-chart-line"></i> Отчёты</button>
+        <button class="tab-btn" data-tab="programs"><i class="fas fa-book"></i> Программы</button>
+        <button class="tab-btn" data-tab="plan"><i class="fas fa-calendar-check"></i> План работы</button>
+        <button class="tab-btn" data-tab="courses"><i class="fas fa-graduation-cap"></i> Курсы ПК</button>
+        <button class="tab-btn" data-tab="publications"><i class="fas fa-file-alt"></i> Публикации</button>
+        <button class="tab-btn" data-tab="qualificationPlan"><i class="fas fa-chalkboard"></i> План ПК</button>
+        <button class="tab-btn" data-tab="methodWork"><i class="fas fa-clipboard-list"></i> Журнал работы</button>
+        <button class="tab-btn" data-tab="developments"><i class="fas fa-folder-open"></i> Разработки</button>
+        <button class="tab-btn" data-tab="dashboard"><i class="fas fa-chart-pie"></i> Дашборд</button>
+        <button class="tab-btn" data-tab="teacherMessages"><i class="fas fa-comments"></i> Сообщения от педагогов</button>
+        <button class="tab-btn" data-tab="teacherPortfolio">👥 Портфолио педагогов</button>
+        <button class="tab-btn" data-tab="rating"><i class="fas fa-star"></i> Рейтинг педагогов</button>
+        <button class="tab-btn" data-tab="recommendations"><i class="fas fa-book-open"></i> Метод. рекомендации</button>
+    </div>
+
+    <!-- Вкладка ОТЧЁТЫ -->
+    <div id="tab-reports" class="tab-content active">
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-chalkboard-user"></i></div><div class="stat-value" id="statTeachers">—</div><div class="stat-label">Педагогов</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-value" id="statStudents">—</div><div class="stat-label">Учеников</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-layer-group"></i></div><div class="stat-value" id="statGroups">—</div><div class="stat-label">Групп</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-trophy"></i></div><div class="stat-value" id="statContests">—</div><div class="stat-label">Конкурсов</div></div>
+        </div>
+        <div id="reportsContainer"></div>
+    </div>
+
+    <!-- Вкладка ДАШБОРД -->
+    <div id="tab-dashboard" class="tab-content">
+        <div class="section-header"><h3><i class="fas fa-chart-line"></i> Аналитика и графики</h3></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(400px,1fr)); gap:30px; margin-bottom:30px">
+            <div style="background:white; border-radius:20px; padding:20px"><canvas id="loadChart"></canvas><p style="text-align:center; margin-top:10px">Загруженность педагогов (часов в неделю)</p></div>
+            <div style="background:white; border-radius:20px; padding:20px"><canvas id="coursesChart"></canvas><p style="text-align:center; margin-top:10px">Количество пройденных курсов ПК</p></div>
+            <div style="background:white; border-radius:20px; padding:20px"><canvas id="contestsChart"></canvas><p style="text-align:center; margin-top:10px">Участие в конкурсах (победы / участия)</p></div>
+        </div>
+        <!-- НОВЫЕ ГРАФИКИ ПО ГОДАМ -->
+        <div class="section-header"><h3><i class="fas fa-chart-line"></i> Динамика по годам</h3></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(500px,1fr)); gap:30px; margin-bottom:30px">
+            <div style="background:white; border-radius:20px; padding:20px">
+                <canvas id="coursesByYearChart" style="width:100%; max-height:300px"></canvas>
+                <p style="text-align:center; margin-top:10px">Пройденные курсы ПК по годам</p>
+            </div>
+            <div style="background:white; border-radius:20px; padding:20px">
+                <canvas id="publicationsByYearChart" style="width:100%; max-height:300px"></canvas>
+                <p style="text-align:center; margin-top:10px">Публикации по годам</p>
+            </div>
+            <div style="background:white; border-radius:20px; padding:20px">
+                <canvas id="contestWinsByYearChart" style="width:100%; max-height:300px"></canvas>
+                <p style="text-align:center; margin-top:10px">Победы в конкурсах по годам</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладка СООБЩЕНИЯ ОТ ПЕДАГОГОВ -->
+    <div id="tab-teacherMessages" class="tab-content">
+        <div class="section-header"><h3><i class="fas fa-comments"></i> Сообщения от педагогов</h3></div>
+        <div id="teacherMessagesContainer"></div>
+    </div>
+
+    <!-- Вкладка РЕЙТИНГ ПЕДАГОГОВ -->
+    <div id="tab-rating" class="tab-content">
+        <div class="section-header">
+            <h3><i class="fas fa-star"></i> Рейтинг методической активности педагогов</h3>
+            <div class="filter-group">
+                <select id="ratingYearFilter" class="filter-select" onchange="loadRatingTable()">
+                    <option value="all">Все годы</option>
+                </select>
+            </div>
+        </div>
+        <div id="ratingContainer">
+            <div class="loading">Загрузка рейтинга...</div>
+        </div>
+    </div>
+
+    <!-- Вкладка МЕТОДИЧЕСКИЕ РЕКОМЕНДАЦИИ -->
+    <div id="tab-recommendations" class="tab-content">
+        <div class="section-header">
+            <h3><i class="fas fa-book-open"></i> Методические рекомендации и инструкции</h3>
+            <button class="btn-add" onclick="openAddRecommendationModal()"><i class="fas fa-plus"></i> Добавить рекомендацию</button>
+        </div>
+        <div id="recommendationsList">
+            <div class="loading">Загрузка рекомендаций...</div>
+        </div>
+    </div>
+
+    <!-- Остальные вкладки с таблицами -->
+    <div id="tab-programs" class="tab-content"><div class="table-wrapper"><table class="data-table" id="programsTable"><thead><tr><th>Название</th><th>Направление</th><th>Версия</th><th>Год</th><th>Статус</th><th>Действия</th></tr></thead><tbody><tr><td colspan="6" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-plan" class="tab-content"><div class="table-wrapper"><table class="data-table" id="planTable"><thead><tr><th>Мероприятие</th><th>Описание</th><th>Дата</th><th>Тип</th><th>Статус</th><th>Ответственный</th><th>Действия</th></tr></thead><tbody><tr><td colspan="7" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-courses" class="tab-content"><div class="table-wrapper"><table class="data-table" id="coursesTable"><thead><tr><th>Сотрудник</th><th>Курс</th><th>Дата прохождения</th><th>Документ</th><th>Часы</th></tr></thead><tbody><tr><td colspan="5" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-publications" class="tab-content"><div class="table-wrapper"><table class="data-table" id="publicationsTable"><thead><tr><th>Название</th><th>Журнал</th><th>Год</th><th>Автор</th></tr></thead><tbody><tr><td colspan="4" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-qualificationPlan" class="tab-content"><div class="table-wrapper"><table class="data-table" id="qualificationPlanTable"><thead><tr><th>Сотрудник</th><th>Курс</th><th>Плановая дата</th><th>Приоритет</th><th>Статус</th><th>Действия</th></tr></thead><tbody><tr><td colspan="6" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-methodWork" class="tab-content"><div class="table-wrapper"><table class="data-table" id="methodWorkTable"><thead><tr><th>Педагог</th><th>Дата</th><th>Тип</th><th>Тема</th><th>Результат</th><th>Статус</th><th>Комментарий</th><th>Действия</th></tr></thead><tbody><tr><td colspan="8" class="loading">Загрузка...</td</tr></tbody></table></div></div>
+    <div id="tab-developments" class="tab-content"><div class="table-wrapper"><table class="data-table" id="developmentsTable"><thead><tr><th>Название</th><th>Тип</th><th>Автор</th><th>Статус</th><th>Действия</th></tr></thead><tbody><tr><td colspan="5" class="loading">Загрузка...</td</td></tbody></table></div></div>
+    
+    <!-- Вкладка Портфолио педагогов -->
+    <div id="tab-teacherPortfolio" class="tab-content">
+        <div class="section-header">
+            <h3><i class="fas fa-users"></i> Портфолио педагогов</h3>
+            <div class="filter-group">
+                <input type="text" id="teacherPortfolioSearch" placeholder="🔍 Поиск по фамилии..." class="search-box" style="width:250px">
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table" id="teachersPortfolioTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="teachersPortfolioBody">
+                    <tr><td colspan="4" class="loading">Загрузка...<\/td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра портфолио педагога -->
+    <div id="portfolioModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 900px; width: 95%;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="portfolioModalTitle">Портфолио педагога</h3>
+                <button class="btn-print" onclick="printPortfolio()" style="background: #22c55e;"><i class="fas fa-print"></i> PDF</button>
+                <button class="btn-cancel" onclick="closePortfolioModal()" style="background: #6b7280;">✖</button>
+            </div>
+            <div id="portfolioContent" style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
+                Загрузка...
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления рекомендации -->
+    <div id="recommendationModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3><i class="fas fa-plus"></i> Добавить методическую рекомендацию</h3>
+                <button class="btn-cancel" onclick="closeRecommendationModal()" style="background: #6b7280; padding: 5px 15px;">✖</button>
+            </div>
+            <div id="recommendationFormContent">
+                <label>Название *</label>
+                <input type="text" id="recTitle" placeholder="Введите название рекомендации">
+                <label>Категория *</label>
+                <select id="recCategory">
+                    <option value="Общие">Общие рекомендации</option>
+                    <option value="Программирование">Программирование</option>
+                    <option value="Робототехника">Робототехника</option>
+                    <option value="Мобильная разработка">Мобильная разработка</option>
+                    <option value="Искусственный интеллект">Искусственный интеллект</option>
+                    <option value="Методика преподавания">Методика преподавания</option>
+                    <option value="Аттестация">Аттестация</option>
+                </select>
+                <label>Содержание *</label>
+                <textarea id="recContent" rows="6" placeholder="Введите текст рекомендации..."></textarea>
+                <label>Ссылка на файл (опционально)</label>
+                <input type="text" id="recFileUrl" placeholder="https://...">
+                <div class="modal-buttons">
+                    <button class="btn-save" onclick="saveRecommendation()"><i class="fas fa-save"></i> Сохранить</button>
+                    <button class="btn-cancel" onclick="closeRecommendationModal()">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Добавить запись</h3>
+        <div id="modalForm"></div>
+        <div class="modal-buttons">
+            <button class="btn-save" onclick="saveModalData()"><i class="fas fa-save"></i> Сохранить</button>
+            <button class="btn-cancel" onclick="closeModal()"><i class="fas fa-times"></i> Отмена</button>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-inner" style="max-width: 1280px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 32px;">
+        <div class="footer-info">
+            <div class="footer-logo" style="display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: white; margin-bottom: 16px;"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+            <p>Центр цифрового образования детей</p>
+            <p style="margin-top: 12px; font-size: 13px;">г. Ангарск, ул. 17-й квартал, 15</p>
+        </div>
+        <div class="footer-links">
+            <h4 style="color: white; margin-bottom: 16px;">Разделы</h4>
+            <a href="directions.html" style="display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px;">Направления</a>
+            <a href="teachers.html" style="display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px;">Сотрудники</a>
+            <a href="contests.html" style="display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px;">Конкурсы</a>
+            <a href="schedule.html" style="display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px;">Расписание</a>
+            <a href="events.html" style="display: block; color: #9ca3af; text-decoration: none; margin-bottom: 8px;">Мероприятия</a>
+        </div>
+        <div class="footer-contacts">
+            <h4 style="color: white; margin-bottom: 16px;">Контакты</h4>
+            <p><i class="fas fa-phone-alt"></i> +7 (3955) 123-456</p>
+            <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+            <p><i class="fas fa-clock"></i> Пн-Пт: 09:00 - 18:00</p>
+            <p><i class="fas fa-map-marker-alt"></i> г. Ангарск, ул. 17-й квартал, 15</p>
+        </div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 IT-Куб. Центр цифрового образования детей.</p></div>
+</footer>
+
+<script>
+    // ----- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ БЕЗОПАСНОГО ВЫВОДА -----
+    function e(str) {
+        if (str === null || str === undefined) return '';
+        if (typeof str === 'object') {
+            try { str = JSON.stringify(str); } catch(e) { str = '[данные]'; }
+        }
+        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    }
+
+    // ----- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ -----
+    let currentModalType = null;
+    let currentEditId = null;
+    let notifications = JSON.parse(localStorage.getItem('methodist_notifications') || '[]');
+    let charts = {};
+    let cachedEmployees = [];
+    let cachedCourses = [];
+    let recommendations = JSON.parse(localStorage.getItem('methodist_recommendations') || '[]');
+
+    // ----- API -----
+    async function apiGet(action) {
+        try {
+            const res = await fetch(`api.php?action=${action}`);
+            if (!res.ok) throw new Error();
+            return await res.json();
+        } catch(e) {
+            console.error(e);
+            return [];
+        }
+    }
+    async function apiCall(action, method = 'GET', data = null, id = null) {
+        let url = `api.php?action=${action}`;
+        if (id && (method === 'PUT' || method === 'DELETE')) url += `&id=${id}`;
+        const options = { method, headers: { 'Content-Type': 'application/json' } };
+        if (data && (method === 'POST' || method === 'PUT')) options.body = JSON.stringify(data);
+        try {
+            const resp = await fetch(url, options);
+            return await resp.json();
+        } catch(e) { return null; }
+    }
+
+    // ----- УВЕДОМЛЕНИЯ -----
+    function updateNotificationBadge() {
+        const unread = notifications.filter(n => !n.read).length;
+        const badge = document.getElementById('notificationBadge');
+        if (badge) {
+            if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 99 ? '99+' : unread; }
+            else badge.style.display = 'none';
+        }
+    }
+    function renderNotificationsList() {
+        const container = document.getElementById('notificationsList');
+        if (!container) return;
+        if (notifications.length === 0) {
+            container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>';
+            return;
+        }
+        let html = '';
+        for (const n of notifications) {
+            html += `<div class="notification-item ${n.read ? '' : 'unread'}" onclick="markNotificationRead(${n.id})">
+                <strong>${e(n.title)}</strong><br>
+                <small>${e(n.message)}</small><br>
+                <small>${new Date(n.timestamp).toLocaleString('ru-RU')}</small>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+    function markNotificationRead(id) {
+        const n = notifications.find(n => n.id === id);
+        if (n) n.read = true;
+        localStorage.setItem('methodist_notifications', JSON.stringify(notifications));
+        updateNotificationBadge();
+        renderNotificationsList();
+    }
+    function toggleNotificationsPanel() {
+        const panel = document.getElementById('notificationsPanel');
+        if (panel) panel.classList.toggle('active');
+    }
+    function addNotification(title, message) {
+        const notif = { id: Date.now(), title, message, timestamp: new Date().toISOString(), read: false };
+        notifications.unshift(notif);
+        if (notifications.length > 100) notifications = notifications.slice(0,100);
+        localStorage.setItem('methodist_notifications', JSON.stringify(notifications));
+        updateNotificationBadge();
+        renderNotificationsList();
+    }
+
+    // ----- ЭКСПОРТ -----
+    function exportToWord(sectionId, filename) {
+        const section = document.getElementById(sectionId);
+        if (!section) { alert('Секция не найдена'); return; }
+        const title = filename.replace(/_/g, ' ');
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+            <style>body{font-family:'Times New Roman',Arial;margin:40px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #ddd;padding:8px} th{background:#1e3c72;color:white}</style></head><body>
+            <h1>${title}</h1><p>Дата: ${new Date().toLocaleDateString('ru-RU')}</p>${section.innerHTML}</body></html>`;
+        const blob = new Blob([html], { type: 'application/msword' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${filename}_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.doc`;
+        a.click();
+        alert(`Отчёт "${title}" выгружен в Word`);
+    }
+    function exportAllToWord() {
+        const sections = ['loadSection', 'qualificationSection', 'publicationsSection', 'contestsSection', 'eventsSection', 'studentsSection'];
+        let all = '';
+        sections.forEach(id => { const el = document.getElementById(id); if (el) all += el.innerHTML; });
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Полный отчёт</title>
+            <style>body{font-family:'Times New Roman',Arial;margin:40px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #ddd;padding:8px} th{background:#1e3c72;color:white}</style></head><body>
+            <h1>Полный методический отчёт</h1><p>Дата: ${new Date().toLocaleDateString('ru-RU')}</p>${all}</body></html>`;
+        const blob = new Blob([html], { type: 'application/msword' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Full_report_${Date.now()}.doc`;
+        a.click();
+        alert('Полный отчёт выгружен в Word');
+    }
+    function printSection(sectionId, title) {
+        const section = document.getElementById(sectionId);
+        if (!section) { alert('Секция не найдена'); return; }
+        const w = window.open('', '_blank');
+        w.document.write(`<html><head><title>${title}</title>
+            <style>body{font-family:Arial;margin:40px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #ddd;padding:8px} th{background:#1e3c72;color:white}</style></head><body>
+            <h1>${title}</h1><p>Дата: ${new Date().toLocaleString('ru-RU')}</p>${section.innerHTML}</body></html>`);
+        w.document.close();
+        w.print();
+    }
+    function printAllSections() {
+        const sections = ['loadSection', 'qualificationSection', 'publicationsSection', 'contestsSection', 'eventsSection', 'studentsSection'];
+        let all = '';
+        sections.forEach(id => { const el = document.getElementById(id); if (el) all += `<div style="page-break-before:always"><h2>${id}</h2>${el.innerHTML}</div>`; });
+        const w = window.open('', '_blank');
+        w.document.write(`<html><head><title>Полный отчёт</title>
+            <style>body{font-family:Arial;margin:40px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #ddd;padding:8px} th{background:#1e3c72;color:white}</style></head><body>
+            <h1>Полный методический отчёт</h1><p>Дата: ${new Date().toLocaleString('ru-RU')}</p>${all}</body></html>`);
+        w.document.close();
+        w.print();
+    }
+
+    // ----- ВСПОМОГАТЕЛЬНЫЕ SELECT -----
+    function buildEmployeesSelect() { return cachedEmployees.map(e => `<option value="${e.id}">${e(e.full_name)}</option>`).join(''); }
+    function buildCoursesSelect() { return cachedCourses.map(c => `<option value="${c.id}">${e(c.name)}</option>`).join(''); }
+
+    // ----- НОВЫЕ ГРАФИКИ ПО ГОДАМ -----
+    async function renderYearlyCharts() {
+        const [completions, publications, participations] = await Promise.all([
+            apiGet('getCourseCompletions'),
+            apiGet('getPublications'),
+            apiGet('getContestParticipations')
+        ]);
+        
+        // Статистика по курсам ПК по годам
+        const coursesByYear = {};
+        completions.forEach(c => {
+            if (c.end_date) {
+                const year = new Date(c.end_date).getFullYear();
+                if (!isNaN(year)) {
+                    coursesByYear[year] = (coursesByYear[year] || 0) + 1;
+                }
+            }
+        });
+        
+        // Статистика по публикациям по годам
+        const pubsByYear = {};
+        publications.forEach(p => {
+            if (p.publication_year) {
+                pubsByYear[p.publication_year] = (pubsByYear[p.publication_year] || 0) + 1;
+            }
+        });
+        
+        // Статистика по победам в конкурсах по годам
+        const winsByYear = {};
+        participations.forEach(p => {
+            if (p.date && p.result && (p.result.includes('Диплом') || p.result.includes('Победитель') || p.result.includes('1 место'))) {
+                const year = new Date(p.date).getFullYear();
+                if (!isNaN(year)) {
+                    winsByYear[year] = (winsByYear[year] || 0) + 1;
+                }
+            }
+        });
+        
+        const allYears = [...new Set([...Object.keys(coursesByYear), ...Object.keys(pubsByYear), ...Object.keys(winsByYear)])].sort();
+        
+        if (charts.coursesByYearChart) charts.coursesByYearChart.destroy();
+        if (charts.publicationsByYearChart) charts.publicationsByYearChart.destroy();
+        if (charts.contestWinsByYearChart) charts.contestWinsByYearChart.destroy();
+        
+        const ctx1 = document.getElementById('coursesByYearChart')?.getContext('2d');
+        const ctx2 = document.getElementById('publicationsByYearChart')?.getContext('2d');
+        const ctx3 = document.getElementById('contestWinsByYearChart')?.getContext('2d');
+        
+        if (ctx1) {
+            charts.coursesByYearChart = new Chart(ctx1, {
+                type: 'line',
+                data: { labels: allYears, datasets: [{ label: 'Пройденные курсы ПК', data: allYears.map(y => coursesByYear[y] || 0), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.3 }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+        if (ctx2) {
+            charts.publicationsByYearChart = new Chart(ctx2, {
+                type: 'line',
+                data: { labels: allYears, datasets: [{ label: 'Публикации', data: allYears.map(y => pubsByYear[y] || 0), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', fill: true, tension: 0.3 }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+        if (ctx3) {
+            charts.contestWinsByYearChart = new Chart(ctx3, {
+                type: 'line',
+                data: { labels: allYears, datasets: [{ label: 'Победы в конкурсах', data: allYears.map(y => winsByYear[y] || 0), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.3 }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+    }
+
+    // ----- РЕЙТИНГ ПЕДАГОГОВ -----
+    let ratingDataCache = { teachers: [], scores: [], years: [] };
+
+    async function loadRatingTable() {
+        const container = document.getElementById('ratingContainer');
+        if (!container) return;
+        container.innerHTML = '<div class="loading">Загрузка рейтинга...</div>';
+        
+        const yearFilter = document.getElementById('ratingYearFilter')?.value || 'all';
+        
+        const [employees, completions, publications, participations, methodWork, developments] = await Promise.all([
+            apiGet('getEmployees'),
+            apiGet('getCourseCompletions'),
+            apiGet('getPublications'),
+            apiGet('getContestParticipations'),
+            apiGet('getMethodWorkLog'),
+            apiGet('getMethodDevelopments')
+        ]);
+        
+        const teachers = employees.filter(e => e.position && e.position.includes('Педагог'));
+        
+        // Собираем все доступные года для фильтра
+        const allYearsSet = new Set();
+        completions.forEach(c => { if (c.end_date) allYearsSet.add(new Date(c.end_date).getFullYear()); });
+        publications.forEach(p => { if (p.publication_year) allYearsSet.add(p.publication_year); });
+        participations.forEach(p => { if (p.date) allYearsSet.add(new Date(p.date).getFullYear()); });
+        methodWork.forEach(m => { if (m.date) allYearsSet.add(new Date(m.date).getFullYear()); });
+        const yearSelect = document.getElementById('ratingYearFilter');
+        if (yearSelect && allYearsSet.size > 0) {
+            const yearsArray = Array.from(allYearsSet).sort().reverse();
+            yearSelect.innerHTML = '<option value="all">Все годы</option>';
+            yearsArray.forEach(y => {
+                yearSelect.innerHTML += `<option value="${y}" ${yearFilter == y ? 'selected' : ''}>${y}</option>`;
+            });
+        }
+        
+        const scores = [];
+        for (const teacher of teachers) {
+            let totalScore = 0;
+            let details = [];
+            
+            // 1. Курсы ПК (1 балл за курс)
+            const teacherCompletions = completions.filter(c => c.employee_id === teacher.id);
+            let courseScore = teacherCompletions.length;
+            if (yearFilter !== 'all') {
+                courseScore = teacherCompletions.filter(c => c.end_date && new Date(c.end_date).getFullYear() == yearFilter).length;
+            }
+            totalScore += courseScore;
+            details.push(`Курсы ПК: ${courseScore}`);
+            
+            // 2. Публикации (2 балла за публикацию)
+            const teacherPubs = publications.filter(p => p.employee_id === teacher.id);
+            let pubScore = teacherPubs.length * 2;
+            if (yearFilter !== 'all') {
+                pubScore = teacherPubs.filter(p => p.publication_year == yearFilter).length * 2;
+            }
+            totalScore += pubScore;
+            details.push(`Публикации: ${pubScore}`);
+            
+            // 3. Победы в конкурсах (3 балла за победу)
+            const teacherParticipations = participations.filter(p => p.employee_id === teacher.id && p.result && (p.result.includes('Диплом') || p.result.includes('Победитель') || p.result.includes('1 место')));
+            let winScore = teacherParticipations.length * 3;
+            if (yearFilter !== 'all') {
+                winScore = teacherParticipations.filter(p => p.date && new Date(p.date).getFullYear() == yearFilter).length * 3;
+            }
+            totalScore += winScore;
+            details.push(`Победы в конкурсах: ${winScore}`);
+            
+            // 4. Участие в конкурсах (без победы) (1 балл)
+            const teacherAllParticipations = participations.filter(p => p.employee_id === teacher.id);
+            let partScore = teacherAllParticipations.length - teacherParticipations.length;
+            if (yearFilter !== 'all') {
+                partScore = teacherAllParticipations.filter(p => p.date && new Date(p.date).getFullYear() == yearFilter).length - teacherParticipations.filter(p => p.date && new Date(p.date).getFullYear() == yearFilter).length;
+            }
+            totalScore += partScore;
+            details.push(`Участие в конкурсах: ${partScore}`);
+            
+            // 5. Методическая работа (открытые занятия, доклады, вебинары) (2 балла)
+            const teacherWork = methodWork.filter(m => m.employee_id === teacher.id && m.status === 'approved');
+            let workScore = teacherWork.length * 2;
+            if (yearFilter !== 'all') {
+                workScore = teacherWork.filter(m => m.date && new Date(m.date).getFullYear() == yearFilter).length * 2;
+            }
+            totalScore += workScore;
+            details.push(`Методическая работа: ${workScore}`);
+            
+            // 6. Методические разработки (утверждённые) (3 балла)
+            const teacherDevelopments = developments.filter(d => d.author_id === teacher.id && d.status === 'approved');
+            let devScore = teacherDevelopments.length * 3;
+            if (yearFilter !== 'all') {
+                devScore = teacherDevelopments.filter(d => d.created_at && new Date(d.created_at).getFullYear() == yearFilter).length * 3;
+            }
+            totalScore += devScore;
+            details.push(`Метод. разработки: ${devScore}`);
+            
+            scores.push({
+                id: teacher.id,
+                name: teacher.full_name,
+                position: teacher.position,
+                score: totalScore,
+                details: details
+            });
+        }
+        
+        scores.sort((a, b) => b.score - a.score);
+        ratingDataCache = { teachers: scores, scores: scores, years: allYearsSet };
+        
+        let html = '<div class="table-wrapper"><table class="data-table"><thead><tr><th>Место</th><th>Педагог</th><th>Должность</th><th>Рейтинг (баллы)</th><th>Детали</th><th>Награда</th></tr></thead><tbody>';
+        for (let i = 0; i < scores.length; i++) {
+            const t = scores[i];
+            let medal = '';
+            let medalClass = '';
+            if (i === 0) { medal = '🥇 1 место'; medalClass = 'badge-gold'; }
+            else if (i === 1) { medal = '🥈 2 место'; medalClass = 'badge-silver'; }
+            else if (i === 2) { medal = '🥉 3 место'; medalClass = 'badge-bronze'; }
+            else { medal = `${i+1} место`; medalClass = 'badge-planned'; }
+            
+            html += `<tr>
+                <td><span class="badge ${medalClass}">${medal}</span></td>
+                <td><strong>${e(t.name)}</strong></td>
+                <td>${e(t.position)}</td>
+                <td><span style="font-size:20px; font-weight:800; color:#667eea">${t.score}</span> баллов</td>
+                <td><small>${t.details.join(' • ')}</small></td>
+                <td>${i === 0 ? '🏆 Рекомендован к премии' : (i <= 2 ? '🎖 Почётная грамота' : '')}</td>
+            </tr>`;
+        }
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }
+
+    // ----- МЕТОДИЧЕСКИЕ РЕКОМЕНДАЦИИ -----
+    async function loadRecommendations() {
+        const container = document.getElementById('recommendationsList');
+        if (!container) return;
+        
+        if (!recommendations.length) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-book-open"></i><p>Нет методических рекомендаций. Нажмите "Добавить рекомендацию"</p></div>';
+            return;
+        }
+        
+        let html = '';
+        for (const rec of recommendations) {
+            html += `
+                <div class="recommendation-card">
+                    <div class="recommendation-title">📘 ${e(rec.title)}</div>
+                    <div class="recommendation-meta">
+                        <span><i class="fas fa-tag"></i> ${e(rec.category || 'Общие')}</span>
+                        <span><i class="fas fa-calendar-alt"></i> ${rec.date || new Date().toLocaleDateString('ru-RU')}</span>
+                    </div>
+                    <div class="recommendation-content">${e(rec.content).substring(0, 200)}${e(rec.content).length > 200 ? '...' : ''}</div>
+                    ${rec.fileUrl ? `<div><a href="${rec.fileUrl}" target="_blank" class="btn-edit" style="background:#10b981"><i class="fas fa-download"></i> Скачать файл</a></div>` : ''}
+                    <div style="margin-top:12px;">
+                        <button class="btn-edit" onclick="viewRecommendation(${rec.id})"><i class="fas fa-eye"></i> Подробнее</button>
+                        <button class="btn-delete" onclick="deleteRecommendation(${rec.id})" style="background:#ef4444"><i class="fas fa-trash"></i> Удалить</button>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+    
+    function openAddRecommendationModal() {
+        document.getElementById('recTitle').value = '';
+        document.getElementById('recCategory').value = 'Общие';
+        document.getElementById('recContent').value = '';
+        document.getElementById('recFileUrl').value = '';
+        document.getElementById('recommendationModal').style.display = 'flex';
+    }
+    
+    function closeRecommendationModal() {
+        document.getElementById('recommendationModal').style.display = 'none';
+    }
+    
+    function saveRecommendation() {
+        const title = document.getElementById('recTitle')?.value.trim();
+        const category = document.getElementById('recCategory')?.value;
+        const content = document.getElementById('recContent')?.value.trim();
+        const fileUrl = document.getElementById('recFileUrl')?.value.trim();
+        
+        if (!title || !content) {
+            alert('Заполните название и содержание рекомендации');
+            return;
+        }
+        
+        const newRec = {
+            id: Date.now(),
+            title: title,
+            category: category,
+            content: content,
+            fileUrl: fileUrl,
+            date: new Date().toLocaleDateString('ru-RU')
+        };
+        recommendations.unshift(newRec);
+        if (recommendations.length > 100) recommendations = recommendations.slice(0, 100);
+        localStorage.setItem('methodist_recommendations', JSON.stringify(recommendations));
+        closeRecommendationModal();
+        loadRecommendations();
+        addNotification('Методическая рекомендация', `Добавлена рекомендация "${title}"`);
+    }
+    
+    function viewRecommendation(id) {
+        const rec = recommendations.find(r => r.id === id);
+        if (!rec) return;
+        alert(`📘 ${rec.title}\n\nКатегория: ${rec.category}\nДата: ${rec.date}\n\n${rec.content}\n\n${rec.fileUrl ? 'Файл: ' + rec.fileUrl : ''}`);
+    }
+    
+    function deleteRecommendation(id) {
+        if (confirm('Удалить методическую рекомендацию?')) {
+            recommendations = recommendations.filter(r => r.id !== id);
+            localStorage.setItem('methodist_recommendations', JSON.stringify(recommendations));
+            loadRecommendations();
+            addNotification('Методическая рекомендация', 'Рекомендация удалена');
+        }
+    }
+
+    // ----- ГРАФИКИ -----
+    function renderCharts(employees, schedule, completions, participations) {
+        const teachers = employees.filter(e => e.position && e.position.includes('Педагог'));
+        const names = teachers.map(t => t.full_name.split(' ')[0]);
+        const hours = teachers.map(t => (schedule.filter(s => s.employee_id === t.id).length * 1.5));
+        const coursesCnt = teachers.map(t => completions.filter(c => c.employee_id === t.id).length);
+        const wins = teachers.map(t => participations.filter(p => p.employee_id === t.id && p.result && p.result.includes('Диплом')).length);
+        const total = teachers.map(t => participations.filter(p => p.employee_id === t.id).length);
+        if (charts.loadChart) charts.loadChart.destroy();
+        if (charts.coursesChart) charts.coursesChart.destroy();
+        if (charts.contestsChart) charts.contestsChart.destroy();
+        const ctx1 = document.getElementById('loadChart')?.getContext('2d');
+        const ctx2 = document.getElementById('coursesChart')?.getContext('2d');
+        const ctx3 = document.getElementById('contestsChart')?.getContext('2d');
+        if (ctx1) charts.loadChart = new Chart(ctx1, { type: 'bar', data: { labels: names, datasets: [{ label: 'Часов в неделю', data: hours, backgroundColor: '#667eea' }] } });
+        if (ctx2) charts.coursesChart = new Chart(ctx2, { type: 'bar', data: { labels: names, datasets: [{ label: 'Курсов ПК', data: coursesCnt, backgroundColor: '#10b981' }] } });
+        if (ctx3) charts.contestsChart = new Chart(ctx3, { type: 'bar', data: { labels: names, datasets: [{ label: 'Побед', data: wins, backgroundColor: '#fbbf24' }, { label: 'Всего участий', data: total, backgroundColor: '#f59e0b' }] } });
+    }
+
+    // ----- ОСНОВНАЯ ЗАГРУЗКА ДАННЫХ -----
+    async function loadAllData() {
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || (user.role !== 'methodist' && user.role !== 'admin')) {
+            window.location.href = 'login.html';
+            return;
+        }
+        document.getElementById('userName').innerHTML = user.name || 'Методист';
+
+        const [employees, groups, schedule, enrollments, completions, courses, contests, participations, events, conductings, programs, methodPlans, qualificationPlan, methodWork, developments, publications, directions, students] = await Promise.all([
+            apiGet('getEmployees'), apiGet('getGroups'), apiGet('getSchedule'), apiGet('getGroupEnrollments'),
+            apiGet('getCourseCompletions'), apiGet('getAdvancedTrainingCourses'), apiGet('getContests'),
+            apiGet('getContestParticipations'), apiGet('getEvents'), apiGet('getEventConductings'),
+            apiGet('getEducationalPrograms'), apiGet('getMethodPlans'), apiGet('getQualificationPlan'),
+            apiGet('getMethodWorkLog'), apiGet('getMethodDevelopments'), apiGet('getPublications'),
+            apiGet('getDirections'), apiGet('getStudents')
+        ]);
+        cachedEmployees = employees;
+        cachedCourses = courses;
+
+        const teachers = employees.filter(e => e.position && e.position.includes('Педагог'));
+        document.getElementById('statTeachers').innerText = teachers.length;
+        document.getElementById('statStudents').innerText = students.length;
+        document.getElementById('statGroups').innerText = groups.length;
+        document.getElementById('statContests').innerText = contests.length;
+
+        let reportsHtml = '';
+
+        // 1. Нагрузка педагогов
+        let loadHtml = '<div id="loadSection"><div class="section-header"><h3><i class="fas fa-chalkboard-user"></i> Нагрузка педагогов</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Педагог</th><th>Группы</th><th>Кол-во групп</th><th>Часов в неделю</th><th>Учеников</th></tr></thead><tbody>';
+        for (const t of teachers) {
+            const teacherGroups = groups.filter(g => schedule.some(s => s.employee_id === t.id && s.group_id === g.id));
+            const weeklyHours = schedule.filter(s => s.employee_id === t.id).length * 1.5;
+            let stCount = 0;
+            for (const g of teacherGroups) stCount += enrollments.filter(e => e.group_id === g.id && (!e.end_date || e.end_date === null)).length;
+            loadHtml += `<td><td><strong>${e(t.full_name)}</strong></td><td>${teacherGroups.map(g=>e(g.name)).join(', ') || '—'}</td><td>${teacherGroups.length}</td><td>${weeklyHours}</td><td>${stCount}</td></tr>`;
+        }
+        loadHtml += '</tbody></table></div></div>';
+        reportsHtml += loadHtml;
+
+        // 2. Повышение квалификации
+        let qualHtml = '<div id="qualificationSection"><div class="section-header"><h3><i class="fas fa-graduation-cap"></i> Повышение квалификации</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Пройденные курсы</th><th>Всего часов</th><th>Последний курс</th></tr></thead><tbody>';
+        for (const emp of employees) {
+            const empCompletions = completions.filter(c => c.employee_id === emp.id);
+            const courseNames = []; let totalHours = 0, lastDate = '—';
+            for (const c of empCompletions) {
+                const course = courses.find(crs => crs.id === c.course_id);
+                if (course) courseNames.push(course.name);
+                totalHours += c.hours || 0;
+                if (c.end_date && (lastDate === '—' || c.end_date > lastDate)) lastDate = c.end_date;
+            }
+            qualHtml += `<tr><td>${e(emp.full_name)}</td><td>${e(emp.position)}</td><td>${courseNames.join(', ') || '—'}</td><td>${totalHours}</td><td>${lastDate}</td></tr>`;
+        }
+        qualHtml += '</tbody></table></div></div>';
+        reportsHtml += qualHtml;
+
+        // 3. Публикации
+        let pubHtml = '<div id="publicationsSection"><div class="section-header"><h3><i class="fas fa-file-alt"></i> Публикации</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Название</th><th>Журнал</th><th>Год</th><th>Автор</th></tr></thead><tbody>';
+        for (const pub of publications) {
+            const author = employees.find(e => e.id === pub.employee_id);
+            pubHtml += `<tr><td>${e(pub.title)}</td><td>${e(pub.journal || '—')}</td><td>${pub.publication_year || '—'}</td><td>${author ? e(author.full_name) : '—'}</td></tr>`;
+        }
+        pubHtml += '</tbody></table></div></div>';
+        reportsHtml += pubHtml;
+
+        // 4. Конкурсы
+        let contestHtml = '<div id="contestsSection"><div class="section-header"><h3><i class="fas fa-trophy"></i> Участие в конкурсах</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Конкурс</th><th>Участник</th><th>Тип</th><th>Результат</th><th>Награда</th><th>Наставник</th></tr></thead><tbody>';
+        for (const part of participations) {
+            const contest = contests.find(c => c.id === part.contest_id);
+            let participant = '—';
+            if (part.participant_type === 'student') {
+                const s = students.find(st => st.id === part.student_id);
+                participant = s ? s.full_name : '—';
+            } else {
+                const emp = employees.find(e => e.id === part.employee_id);
+                participant = emp ? emp.full_name : '—';
+            }
+            const mentor = part.mentor_id ? employees.find(e => e.id === part.mentor_id) : null;
+            contestHtml += `<tr><td>${contest ? e(contest.name) : '—'}</td><td>${e(participant)}</td><td>${part.participant_type === 'student' ? 'Ученик' : 'Сотрудник'}</td><td>${e(part.result || '—')}</td><td>${e(part.award || '—')}</td><td>${mentor ? e(mentor.full_name) : '—'}<tr></tr>`;
+        }
+        contestHtml += '</tbody><td></div></div>';
+        reportsHtml += contestHtml;
+
+        // 5. Мероприятия
+        const typeLabels = { 'prof_test':'Профпроба', 'master_class_school':'МК для школ', 'master_class_teacher':'МК для педагогов' };
+        let eventHtml = '<div id="eventsSection"><div class="section-header"><h3><i class="fas fa-calendar-alt"></i> Проведённые мероприятия</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Мероприятие</th><th>Тип</th><th>Дата</th><th>Место</th><th>Участников</th><th>Ведущий</th></tr></thead><tbody>';
+        for (const cond of conductings) {
+            const ev = events.find(e => e.id === cond.event_id);
+            const employee = employees.find(e => e.id === cond.employee_id);
+            eventHtml += `<tr><td>${ev ? e(ev.name) : '—'}</td><td>${typeLabels[ev?.type] || '—'}</td><td>${cond.date || '—'}</td><td>${e(cond.location || '—')}</td><td>${cond.participants_count || 0}</td><td>${employee ? e(employee.full_name) : '—'}</td></tr>`;
+        }
+        eventHtml += '</tbody></table></div></div>';
+        reportsHtml += eventHtml;
+
+        // 6. Занятость учащихся
+        let studentHtml = '<div id="studentsSection"><div class="section-header"><h3><i class="fas fa-user-graduate"></i> Занятость учащихся</h3></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Ученик</th><th>Дата рождения</th><th>Школа</th><th>Группа</th><th>Родитель</th><th>Конкурсы</th></tr></thead><tbody>';
+        for (const student of students) {
+            const enrollment = enrollments.find(e => e.student_id === student.id && (!e.end_date || e.end_date === null));
+            const group = enrollment ? groups.find(g => g.id === enrollment.group_id) : null;
+            const participationsCount = participations.filter(p => p.participant_type === 'student' && p.student_id === student.id).length;
+            studentHtml += `<tr><td>${e(student.full_name)}</td><td>${student.birth_date || '—'}</td><td>${e(student.school || '—')}</td><td>${group ? e(group.name) : '—'}</td><td>${e(student.parent_name || '—')}</td><td>${participationsCount}</td></tr>`;
+        }
+        studentHtml += '</tbody></table></div></div>';
+        reportsHtml += studentHtml;
+
+        document.getElementById('reportsContainer').innerHTML = reportsHtml;
+
+        // ----- ЗАПОЛНЕНИЕ ТАБЛИЦ ПРОГРАММ, ПЛАНА, КУРСОВ и т.д. -----
+        // Программы
+        let progHtml = '';
+        for (const prog of programs) {
+            const dir = directions.find(d => d.id === prog.direction_id);
+            let stClass = 'badge-draft', stText = 'Черновик';
+            if (prog.status === 'approved') { stClass = 'badge-approved'; stText = 'Утверждена'; }
+            else if (prog.status === 'pending') { stClass = 'badge-pending'; stText = 'На утверждении'; }
+            progHtml += `<tr><td><strong>${e(prog.name)}</strong></td><td>${dir ? e(dir.name) : '—'}</td><td>${prog.version || '1.0'}</td><td>${prog.year || '—'}</td><td><span class="badge ${stClass}">${stText}</span></td><td>${prog.status !== 'approved' ? `<button class="btn-edit" onclick="approveProgram(${prog.id})">✅ Утвердить</button> <button class="btn-edit" onclick="rejectProgram(${prog.id})">🔄 На доработку</button>` : ''}</td></tr>`;
+        }
+        document.querySelector('#programsTable tbody').innerHTML = progHtml || '<tr><td colspan="6" class="empty-state">Нет учебных программ</td></tr>';
+
+        // План работы
+        let planHtml = '';
+        for (const plan of methodPlans) {
+            const resp = employees.find(e => e.id === plan.responsible_id);
+            let stClass = 'badge-planned', stText = 'Запланировано';
+            if (plan.status === 'completed') { stClass = 'badge-approved'; stText = 'Выполнено'; }
+            planHtml += `<tr><td><strong>${e(plan.title)}</strong></td><td>${e(plan.description || '—')}</td><td>${plan.date || '—'}</td><td>${e(plan.type || '—')}</td><td><span class="badge ${stClass}">${stText}</span></td><td>${resp ? e(resp.full_name) : '—'}</td><td><button class="btn-edit" onclick="editPlan(${plan.id})">✏️ Ред.</button></td></tr>`;
+        }
+        document.querySelector('#planTable tbody').innerHTML = planHtml || '<tr><td colspan="7" class="empty-state">Нет мероприятий в плане</td></tr>';
+
+        // Курсы ПК
+        let coursesHtml = '';
+        for (const comp of completions) {
+            const emp = employees.find(e => e.id === comp.employee_id);
+            const course = courses.find(c => c.id === comp.course_id);
+            coursesHtml += `<tr><td>${emp ? e(emp.full_name) : '—'}</td><td>${course ? e(course.name) : '—'}</td><td>${comp.start_date || '—'} — ${comp.end_date || '—'}</td><td>${comp.doc_type || '—'} ${comp.doc_number || ''}</td><td><strong>${comp.hours || '—'} ч</strong></td></tr>`;
+        }
+        document.querySelector('#coursesTable tbody').innerHTML = coursesHtml || '<tr><td colspan="5" class="empty-state">Нет прохождений курсов</td></tr>';
+
+        // Публикации (таблица)
+        let pubsHtml = '';
+        for (const pub of publications) {
+            const author = employees.find(e => e.id === pub.employee_id);
+            pubsHtml += `<tr><td><strong>${e(pub.title)}</strong></td><td>${e(pub.journal || '—')}</td><td>${pub.publication_year || '—'}</td><td>${author ? e(author.full_name) : '—'}</td></tr>`;
+        }
+        document.querySelector('#publicationsTable tbody').innerHTML = pubsHtml || '<tr><td colspan="4" class="empty-state">Нет публикаций</td></tr>';
+
+        // План ПК
+        const priorityLabels = { high:'🔴 Высокий', medium:'🟡 Средний', low:'🟢 Низкий' };
+        let qualPlanHtml = '';
+        for (const qp of qualificationPlan) {
+            const emp = employees.find(e => e.id === qp.employee_id);
+            const course = courses.find(c => c.id === qp.course_id);
+            let stClass = 'badge-planned', stText = 'Запланировано';
+            if (qp.status === 'completed') { stClass = 'badge-approved'; stText = 'Выполнено'; }
+            qualPlanHtml += `<tr><td>${emp ? e(emp.full_name) : '—'}</td><td>${course ? e(course.name) : '—'}</td><td>${qp.planned_date || '—'}</td><td>${priorityLabels[qp.priority] || '—'}</td><td><span class="badge ${stClass}">${stText}</span></td><td><button class="btn-edit" onclick="completeQualificationPlan(${qp.id})">✅ Выполнено</button> <button class="btn-edit" onclick="editQualificationPlan(${qp.id})">✏️ Ред.</button></td></tr>`;
+        }
+        document.querySelector('#qualificationPlanTable tbody').innerHTML = qualPlanHtml || '<tr><td colspan="6" class="empty-state">Нет записей в плане ПК</td></tr>';
+
+        // Журнал работы
+        const methodTypes = { 'open_lesson':'📖 Открытое занятие', 'open_lesson_visited':'👀 Посещённое занятие', 'report':'📊 Доклад', 'webinar':'💻 Вебинар', 'method_council':'👥 Методсовет' };
+        let workHtml = '';
+        for (const log of methodWork) {
+            const emp = employees.find(e => e.id === log.employee_id);
+            let stClass = 'badge-pending', stText = 'На проверке';
+            if (log.status === 'approved') { stClass = 'badge-approved'; stText = 'Утверждено'; }
+            workHtml += `<tr><td>${emp ? e(emp.full_name) : '—'}</td><td>${log.date || '—'}</td><td>${methodTypes[log.type] || log.type}</td><td><strong>${e(log.topic || '—')}</strong></td><td>${e(log.result || '—')}</td><td><span class="badge ${stClass}">${stText}</span></td><td>${e(log.methodist_comment || '—')}</td><td><button class="btn-edit" onclick="editMethodWork(${log.id})">✏️ Ред.</button></td></tr>`;
+        }
+        document.querySelector('#methodWorkTable tbody').innerHTML = workHtml || '<tr><td colspan="8" class="empty-state">Нет записей в журнале работы</td></tr>';
+
+        // Разработки
+        const devTypes = { 'lesson_plan':'📋 Конспект', 'presentation':'📊 Презентация', 'test':'✏️ Тест', 'handout':'📄 Раздатка', 'other':'📁 Другое' };
+        let devHtml = '';
+        for (const dev of developments) {
+            const author = employees.find(e => e.id === dev.author_id);
+            let stClass = 'badge-draft', stText = 'Черновик';
+            if (dev.status === 'approved') { stClass = 'badge-approved'; stText = 'Утверждено'; }
+            else if (dev.status === 'review') { stClass = 'badge-pending'; stText = 'На рецензии'; }
+            devHtml += `<table>}<strong>${e(dev.title)}</strong></td>}<span>${devTypes[dev.type] || dev.type}</span></td>}<span>${author ? e(author.full_name) : '—'}</span></td>}<span class="badge ${stClass}">${stText}</span></td>}<button class="btn-edit" onclick="approveDevelopment(${dev.id})">✅ Утвердить</button> <button class="btn-edit" onclick="rejectDevelopment(${dev.id})">🔄 На доработку</button></td></tr>`;
+        }
+        document.querySelector('#developmentsTable tbody').innerHTML = devHtml || '<tr><td colspan="5" class="empty-state">Нет методических разработок</td></tr>';
+
+        // Добавляем кнопки добавления в разделы, если их нет
+        const qpHeader = document.querySelector('#tab-qualificationPlan .section-header');
+        if (qpHeader && !qpHeader.querySelector('.btn-add')) {
+            qpHeader.innerHTML += '<button class="btn-add" onclick="openAddQualificationPlanModal()"><i class="fas fa-plus"></i> Добавить в план ПК</button>';
+        }
+        const mwHeader = document.querySelector('#tab-methodWork .section-header');
+        if (mwHeader && !mwHeader.querySelector('.btn-add')) {
+            mwHeader.innerHTML += '<button class="btn-add" onclick="openAddMethodWorkModal()"><i class="fas fa-plus"></i> Добавить запись в журнал</button>';
+        }
+
+        renderCharts(employees, schedule, completions, participations);
+        renderYearlyCharts();
+        await loadTeacherMessages();
+        await loadRatingTable();
+        loadRecommendations();
+    }
+
+    // ----- СООБЩЕНИЯ ОТ ПЕДАГОГОВ -----
+    async function loadTeacherMessages() {
+        const messages = await apiGet('getTeacherMessages');
+        const container = document.getElementById('teacherMessagesContainer');
+        if (!container) return;
+        if (!messages.length) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Нет сообщений от педагогов</p></div>';
+            return;
+        }
+        let html = '<div class="table-wrapper"><table class="data-table"><thead><tr><th>Педагог</th><th>Сообщение</th><th>Дата</th><th>Статус</th><th>Ответ</th><th>Действия</th></tr></thead><tbody>';
+        for (const msg of messages) {
+            const statusText = msg.status === 'new' ? 'Новое' : (msg.status === 'replied' ? 'Ответ дан' : 'Прочитано');
+            const statusClass = msg.status === 'new' ? 'badge-pending' : 'badge-approved';
+            html += `<tr><td>${e(msg.teacher_name || '—')}</td><td>${e(msg.message)}</td><td>${new Date(msg.created_at).toLocaleDateString('ru-RU')}</td><td><span class="badge ${statusClass}">${statusText}</span></td><td>${msg.reply ? e(msg.reply) : '—'}</td><td><button class="btn-edit" onclick="replyToMessage(${msg.id})">Ответить</button></td></tr>`;
+        }
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }
+    async function replyToMessage(messageId) {
+        const reply = prompt('Введите ответ педагогу:');
+        if (!reply || !reply.trim()) return;
+        const res = await apiCall('replyTeacherMessage', 'PUT', { reply: reply.trim() }, messageId);
+        if (res && res.success) { alert('Ответ отправлен'); loadTeacherMessages(); }
+        else alert('Ошибка отправки ответа');
+    }
+
+    // ----- ДЕЙСТВИЯ С ПРОГРАММАМИ, ПЛАНОМ ПК, РАЗРАБОТКАМИ -----
+    async function completeQualificationPlan(id) {
+        if (!confirm('Отметить план как выполненный?')) return;
+        const res = await apiCall('updateQualificationPlan', 'PUT', { status: 'completed', actual_date: new Date().toISOString().slice(0,10), result: 'Успешно' }, id);
+        if (res && res.success) { addNotification('План ПК', 'Запись отмечена как выполненная'); loadAllData(); }
+        else alert('Ошибка');
+    }
+    async function approveProgram(id) {
+        if (!confirm('Утвердить программу?')) return;
+        const res = await apiCall('updateEducationalProgram', 'PUT', { status: 'approved' }, id);
+        if (res && res.success) { addNotification('Программа', 'Программа утверждена'); loadAllData(); }
+        else alert('Ошибка');
+    }
+    async function rejectProgram(id) {
+        if (!confirm('Отправить программу на доработку?')) return;
+        const res = await apiCall('updateEducationalProgram', 'PUT', { status: 'pending' }, id);
+        if (res && res.success) { addNotification('Программа', 'Программа отправлена на доработку'); loadAllData(); }
+        else alert('Ошибка');
+    }
+    async function approveDevelopment(id) {
+        if (!confirm('Утвердить разработку?')) return;
+        const res = await apiCall('updateMethodDevelopment', 'PUT', { status: 'approved' }, id);
+        if (res && res.success) { addNotification('Разработка', 'Методическая разработка утверждена'); loadAllData(); }
+        else alert('Ошибка');
+    }
+    async function rejectDevelopment(id) {
+        const comment = prompt('Комментарий для автора (причина доработки):');
+        if (comment === null) return;
+        const res = await apiCall('updateMethodDevelopment', 'PUT', { status: 'review', methodist_comment: comment }, id);
+        if (res && res.success) { addNotification('Разработка', 'Разработка отправлена на доработку'); loadAllData(); }
+        else alert('Ошибка');
+    }
+
+    // ----- МОДАЛЬНЫЕ ОКНА ДЛЯ ДОБАВЛЕНИЯ ПЛАНА ПК И ЖУРНАЛА -----
+    function openAddQualificationPlanModal() {
+        currentModalType = 'qualificationPlan';
+        currentEditId = null;
+        document.getElementById('modalTitle').innerText = 'Добавить план ПК';
+        document.getElementById('modalForm').innerHTML = `<label>Сотрудник *</label><select id="qpEmployeeId">${buildEmployeesSelect()}</select>
+            <label>Курс *</label><select id="qpCourseId">${buildCoursesSelect()}</select>
+            <label>Плановая дата *</label><input type="date" id="qpPlannedDate">
+            <label>Приоритет</label><select id="qpPriority"><option value="high">🔴 Высокий</option><option value="medium">🟡 Средний</option><option value="low">🟢 Низкий</option></select>
+            <label>Статус</label><select id="qpStatus"><option value="planned">Запланировано</option><option value="completed">Выполнено</option></select>`;
+        document.getElementById('modal').style.display = 'flex';
+    }
+    function openAddMethodWorkModal() {
+        currentModalType = 'methodWork';
+        currentEditId = null;
+        document.getElementById('modalTitle').innerText = 'Добавить запись в журнал работы';
+        document.getElementById('modalForm').innerHTML = `<label>Сотрудник *</label><select id="mwlEmployeeId">${buildEmployeesSelect()}</select>
+            <label>Дата *</label><input type="date" id="mwlDate">
+            <label>Тип *</label><select id="mwlType"><option value="open_lesson">📖 Открытое занятие</option><option value="open_lesson_visited">👀 Посещённое занятие</option><option value="report">📊 Доклад</option><option value="webinar">💻 Вебинар</option><option value="method_council">👥 Методсовет</option></select>
+            <label>Тема *</label><input type="text" id="mwlTopic">
+            <label>Результат</label><textarea id="mwlResult" rows="2"></textarea>
+            <label>Статус</label><select id="mwlStatus"><option value="pending">На проверке</option><option value="approved">Утверждено</option></select>`;
+        document.getElementById('modal').style.display = 'flex';
+    }
+    async function saveModalData() {
+        if (!currentModalType) return;
+        let data = {}, action = '';
+        if (currentModalType === 'qualificationPlan') {
+            data = {
+                employee_id: parseInt(document.getElementById('qpEmployeeId')?.value),
+                course_id: parseInt(document.getElementById('qpCourseId')?.value),
+                planned_date: document.getElementById('qpPlannedDate')?.value,
+                priority: document.getElementById('qpPriority')?.value,
+                status: document.getElementById('qpStatus')?.value
+            };
+            if (!data.employee_id || !data.course_id || !data.planned_date) { alert('Заполните обязательные поля'); return; }
+            action = currentEditId ? `updateQualificationPlan&id=${currentEditId}` : 'addQualificationPlan';
+        } else if (currentModalType === 'methodWork') {
+            data = {
+                employee_id: parseInt(document.getElementById('mwlEmployeeId')?.value),
+                date: document.getElementById('mwlDate')?.value,
+                type: document.getElementById('mwlType')?.value,
+                topic: document.getElementById('mwlTopic')?.value,
+                result: document.getElementById('mwlResult')?.value || '',
+                status: document.getElementById('mwlStatus')?.value
+            };
+            if (!data.employee_id || !data.date || !data.topic) { alert('Заполните обязательные поля'); return; }
+            action = currentEditId ? `updateMethodWorkLog&id=${currentEditId}` : 'addMethodWorkLog';
+        } else {
+            closeModal();
+            return;
+        }
+        const res = await apiCall(action, currentEditId ? 'PUT' : 'POST', data, currentEditId);
+        if (res && res.success) {
+            addNotification('Успех', currentEditId ? 'Запись обновлена' : 'Запись добавлена');
+            closeModal();
+            loadAllData();
+        } else {
+            alert('Ошибка сохранения');
+        }
+    }
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+        currentModalType = null;
+        currentEditId = null;
+    }
+
+    // ----- РЕДАКТИРОВАНИЕ (ЗАГОТОВКИ) -----
+    function editPlan(id) { alert('Редактирование плана работы: в разработке'); }
+    function editMethodWork(id) { alert('Редактирование записи журнала: в разработке'); }
+    function editQualificationPlan(id) { alert('Редактирование плана ПК: в разработке'); }
+
+    // ----- ВКЛАДКИ -----
+    function setupTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                const activeTab = document.getElementById(`tab-${target}`);
+                if (activeTab) activeTab.classList.add('active');
+                if (target === 'teacherMessages') loadTeacherMessages();
+                if (target === 'teacherPortfolio') loadTeachersForPortfolio();
+                if (target === 'rating') loadRatingTable();
+                if (target === 'recommendations') loadRecommendations();
+                if (target === 'dashboard') {
+                    renderYearlyCharts();
+                }
+            });
+        });
+    }
+    function logout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadAllData();
+        setupTabs();
+    });
+
+    // ========== ПОРТФОЛИО ПЕДАГОГОВ ==========
+    async function loadTeachersForPortfolio() {
+        const tbody = document.getElementById('teachersPortfolioBody');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="4" class="loading">Загрузка...<\/td></tr>';
+        try {
+            const employees = await apiGet('getEmployees');
+            const teachers = employees.filter(e => e.position && e.position.includes('Педагог'));
+            if (!teachers.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Нет педагогов<\/td></tr>';
+                return;
+            }
+            let html = '';
+            for (const t of teachers) {
+                html += `<tr>
+                    <td>${t.id}</td>
+                    <td><strong>${e(t.full_name)}</strong></td>
+                    <td>${e(t.position)}</td>
+                    <td><button class="btn-edit" onclick="viewTeacherPortfolio(${t.id}, '${e(t.full_name).replace(/'/g, "\\'")}')">📄 Просмотр портфолио</button></td>
+                </tr>`;
+            }
+            tbody.innerHTML = html;
+            
+            const searchInput = document.getElementById('teacherPortfolioSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.toLowerCase();
+                    const rows = tbody.querySelectorAll('tr');
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(query) ? '' : 'none';
+                    });
+                });
+            }
+        } catch(e) {
+            console.error(e);
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Ошибка загрузки<\/td></tr>';
+        }
+    }
+
+    let currentPortfolioHTML = '';
+
+    async function viewTeacherPortfolio(teacherId, teacherName) {
+        const modal = document.getElementById('portfolioModal');
+        const title = document.getElementById('portfolioModalTitle');
+        const contentDiv = document.getElementById('portfolioContent');
+        if (!modal || !contentDiv) return;
+        
+        title.innerText = `Портфолио: ${teacherName}`;
+        contentDiv.innerHTML = '<div class="loading">Загрузка...</div>';
+        modal.style.display = 'flex';
+        
+        try {
+            const data = await apiGet(`getTeacherPortfolio&teacher_id=${teacherId}`);
+            if (!data) {
+                contentDiv.innerHTML = '<div class="info-item">Нет данных для портфолио</div>';
+                currentPortfolioHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            if (data.courses?.length) {
+                html += `<div class="section-title"><i class="fas fa-graduation-cap"></i> Курсы повышения квалификации</div>
+                         <div class="table-wrapper"><table class="data-table"><thead><tr><th>Название</th><th>Организатор</th><th>Дата</th><th>Часы</th><th>Документ</th></tr></thead><tbody>`;
+                for (const c of data.courses) {
+                    html += `<tr>
+                            <td>${e(c.course_name)}</td>
+                            <td>${e(c.organizer)}</td>
+                            <td>${c.start_date || ''} — ${c.end_date || ''}</td>
+                            <td>${c.hours || ''}</td>
+                            <td>${c.doc_type || ''} ${c.doc_number || ''}</td>
+                         </tr>`;
+                }
+                html += `</tbody></table></div>`;
+            }
+            
+            if (data.publications?.length) {
+                html += `<div class="section-title"><i class="fas fa-file-alt"></i> Публикации</div>
+                         <div class="table-wrapper"><table class="data-table"><thead><tr><th>Название</th><th>Журнал</th><th>Год</th></tr></thead><tbody>`;
+                for (const p of data.publications) {
+                    html += `<tr><td>${e(p.title)}</td><td>${e(p.journal)}</td><td>${p.publication_year}</td></tr>`;
+                }
+                html += `</tbody></table></div>`;
+            }
+            
+            if (data.developments?.length) {
+                html += `<div class="section-title"><i class="fas fa-folder-open"></i> Методические разработки</div>
+                         <div class="table-wrapper"><table class="data-table"><thead><tr><th>Название</th><th>Тип</th><th>Статус</th></tr></thead><tbody>`;
+                for (const d of data.developments) {
+                    let statusText = d.status === 'approved' ? '✅ Утверждено' : (d.status === 'review' ? 'На рецензии' : 'Черновик');
+                    html += `<tr><td>${e(d.title)}</td><td>${e(d.type)}</td><td>${statusText}</td></tr>`;
+                }
+                html += `</tbody></table></div>`;
+            }
+            
+            if (data.contestParticipations?.length) {
+                html += `<div class="section-title"><i class="fas fa-trophy"></i> Участие в конкурсах</div>
+                         <div class="table-wrapper"><table class="data-table"><thead><tr><th>Конкурс</th><th>Дата</th><th>Результат</th><th>Награда</th></tr></thead><tbody>`;
+                for (const cp of data.contestParticipations) {
+                    html += `<tr><td>${e(cp.contest_name)}</td><td>${cp.date}</td><td>${e(cp.result)}</td><td>${e(cp.award)}</td></tr>`;
+                }
+                html += `</tbody></table></div>`;
+            }
+            
+            if (data.achievements?.length) {
+                html += `<div class="section-title"><i class="fas fa-medal"></i> Награды и грамоты</div>
+                         <div class="table-wrapper"><table class="data-table"><thead><tr><th>Название</th><th>Дата</th><th>Тип</th><th>Источник</th></tr></thead><tbody>`;
+                for (const a of data.achievements) {
+                    html += `<tr><td>${e(a.title)}</td><td>${a.date}</td><td>${e(a.type)}</td><td>${e(a.source)}</td></tr>`;
+                }
+                html += `</tbody></table></div>`;
+            }
+            
+            if (!html) html = '<div class="info-item">Нет данных для портфолио</div>';
+            contentDiv.innerHTML = html;
+            currentPortfolioHTML = html;
+        } catch(e) {
+            console.error(e);
+            contentDiv.innerHTML = '<div class="info-item">Ошибка загрузки портфолио</div>';
+            currentPortfolioHTML = '';
+        }
+    }
+
+    function closePortfolioModal() {
+        const modal = document.getElementById('portfolioModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function printPortfolio() {
+        const title = document.getElementById('portfolioModalTitle').innerText;
+        const content = document.getElementById('portfolioContent').innerHTML;
+        if (!content || content === 'Загрузка...') {
+            alert('Нет данных для печати');
+            return;
+        }
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>${title}</title>
+                <style>
+                    body { font-family: 'Inter', Arial, sans-serif; margin: 40px; }
+                    .section-title { font-size: 20px; font-weight: 700; margin: 30px 0 20px; border-left: 4px solid #667eea; padding-left: 15px; }
+                    .table-wrapper { overflow-x: auto; margin-bottom: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th { background: #1e3c72; color: white; padding: 10px; text-align: left; }
+                    td { border: 1px solid #ddd; padding: 8px; }
+                    .info-item { padding: 20px; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <h1>${title}</h1>
+                <p>Дата формирования: ${new Date().toLocaleDateString('ru-RU')}</p>
+                ${content}
+                <p style="margin-top: 50px; text-align: center; font-size: 12px; color: #666;">© IT-Куб | Автоматизированная система методического сопровождения</p>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+</script>
+</body>
+</html>

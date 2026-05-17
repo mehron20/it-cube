@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Тест API</title>
+</head>
+<body>
+    <h2>Тест добавления направления</h2>
+    <input type="text" id="name" placeholder="Название">
+    <button onclick="addDirection()">Добавить</button>
+    <div id="result"></div>
+    
+    <script>
+        async function addDirection() {
+            const name = document.getElementById('name').value;
+            if (!name) {
+                document.getElementById('result').innerHTML = 'Введите название';
+                return;
+            }
+            
+            const data = {
+                name: name,
+                description: 'Тестовое описание',
+                icon: 'fa-code',
+                sort_order: 1,
+                status: 'active'
+            };
+            
+            try {
+                const response = await fetch('api.php?action=addDirection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                document.getElementById('result').innerHTML = JSON.stringify(result);
+                if (result.success) {
+                    alert('Успешно добавлено! ID: ' + result.id);
+                } else {
+                    alert('Ошибка: ' + result.error);
+                }
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Ошибка: ' + e.message;
+                alert('Ошибка соединения: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>

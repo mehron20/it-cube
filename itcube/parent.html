@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет родителя — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- FullCalendar для календаря -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+        
+        /* ===== ХЕДЕР ===== */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .nav { display: flex; gap: 24px; flex-wrap: wrap; }
+        .nav a { color: white; text-decoration: none; font-weight: 500; }
+        .nav a:hover { opacity: 0.8; }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: white; color: #1e3c72; }
+        
+        /* ===== УВЕДОМЛЕНИЯ ===== */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            margin-right: 10px;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .notifications-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            max-height: 500px;
+            overflow: hidden;
+        }
+        .notifications-panel.active { display: flex; }
+        .notifications-header {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notifications-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .notification-item:hover { background: #f8fafc; }
+        .notification-item.unread { background: #eff6ff; }
+        
+        /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        
+        /* ===== КАРТОЧКА РОДИТЕЛЯ ===== */
+        .parent-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        .parent-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .parent-icon i { font-size: 40px; color: white; }
+        .parent-title { font-size: 24px; font-weight: 700; color: #1e3c72; margin-bottom: 8px; }
+        .parent-subtitle { color: #6b7280; margin-bottom: 30px; }
+        
+        .search-box {
+            display: flex;
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 16px;
+        }
+        .search-box input:focus { outline: none; border-color: #667eea; }
+        .search-box button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* ===== ИНФОРМАЦИЯ ОБ УЧЕНИКЕ ===== */
+        .student-info {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .student-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .student-avatar i { font-size: 35px; color: white; }
+        .student-name { font-size: 22px; font-weight: 700; color: #1e3c72; }
+        .student-group {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .info-item {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+        .info-label { font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
+        .info-value { font-size: 15px; font-weight: 500; color: #1f2937; }
+        
+        /* ===== ВКЛАДКИ ===== */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 8px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* ===== ДОСТИЖЕНИЯ (улучшенные) ===== */
+        .achievements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .diploma-count {
+            background: #fef3c7;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #d97706;
+        }
+        .filter-select {
+            padding: 6px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .achievement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+        .achievement-name { font-weight: 600; color: #1f2937; }
+        .achievement-date { font-size: 12px; color: #6b7280; }
+        .achievement-result {
+            background: #d1fae5;
+            color: #059669;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .diploma-link {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .diploma-link:hover { background: #2563eb; }
+        
+        /* ===== КАЛЕНДАРЬ ===== */
+        .calendar-container {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        #calendar { max-width: 100%; margin: 0 auto; }
+        .fc-event { cursor: pointer; }
+        
+        /* ===== ПРОГРАММА И МАТЕРИАЛЫ ===== */
+        .program-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .program-title { font-size: 18px; font-weight: 700; color: #1e3c72; margin-bottom: 8px; }
+        .program-meta { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+        .program-link { color: #3b82f6; text-decoration: underline; cursor: pointer; }
+        .materials-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .material-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .material-title { font-weight: 500; }
+        .material-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        /* ===== РАСПИСАНИЕ НА НЕДЕЛЮ ===== */
+        .week-schedule {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .week-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .week-table th, .week-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .today-row {
+            background: #fef3c7;
+        }
+        .google-cal-btn {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .google-cal-btn:hover { color: #2563eb; }
+        
+        .footer { background: #1f2937; color: #9ca3af; text-align: center; padding: 30px; margin-top: 60px; }
+        
+        @media (max-width: 768px) {
+            .search-box { flex-direction: column; }
+            .student-header { flex-direction: column; text-align: center; }
+            .tabs-container { justify-content: center; }
+            .achievement-item { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html">Мероприятия</a>
+                <a href="schedule.html">Расписание</a>
+            </nav>
+            <div class="auth-buttons" style="display:flex; align-items:center; gap:15px">
+                <div class="notification-bell" onclick="toggleNotificationsPanel()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+                </div>
+                <span style="color:white;"><i class="fas fa-user-friends"></i> Родитель</span>
+                <a href="javascript:logout()" class="btn-outline">Выйти</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Панель уведомлений -->
+    <div id="notificationsPanel" class="notifications-panel">
+        <div class="notifications-header">
+            <span><i class="fas fa-bell"></i> Уведомления</span>
+            <i class="fas fa-times" onclick="toggleNotificationsPanel()" style="cursor:pointer"></i>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="parent-card">
+            <div class="parent-icon"><i class="fas fa-user-friends"></i></div>
+            <h1 class="parent-title">Личный кабинет родителя</h1>
+            <p class="parent-subtitle">Введите СНИЛС вашего ребёнка для просмотра информации</p>
+            
+            <div class="search-box">
+                <input type="text" id="snilsInput" placeholder="СНИЛС (например: 123-456-789 01)">
+                <button onclick="findStudent()"><i class="fas fa-search"></i> Найти</button>
+            </div>
+        </div>
+
+        <div id="studentInfo" class="student-info">
+            <div class="student-header">
+                <div class="student-avatar"><i class="fas fa-user-graduate"></i></div>
+                <div>
+                    <div class="student-name" id="studentFullName">—</div>
+                    <div><span class="student-group" id="studentGroup">—</span></div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item"><div class="info-label"><i class="fas fa-calendar-alt"></i> Дата рождения</div><div class="info-value" id="studentBirth">—</div></div>
+                <div class="info-item"><div class="info-label"><i class="fas fa-school"></i> Школа</div><div class="info-value" id="studentSchool">—</div></div>
+                <div class="info-item"><div class="info-label"><i class="fas fa-phone"></i> Телефон</div><div class="info-value" id="studentPhone">—</div></div>
+                <div class="info-item"><div class="info-label"><i class="fas fa-id-card"></i> СНИЛС</div><div class="info-value" id="studentSnils">—</div></div>
+            </div>
+
+            <!-- ВКЛАДКИ -->
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="achievements">🏆 Достижения</button>
+                <button class="tab-btn" data-tab="calendar">📅 Календарь</button>
+                <button class="tab-btn" data-tab="program">📖 Программа и материалы</button>
+            </div>
+
+            <!-- ВКЛАДКА: ДОСТИЖЕНИЯ (улучшенные) -->
+            <div id="tab-achievements" class="tab-pane active">
+                <div class="achievements-header">
+                    <div class="diploma-count" id="diplomaCount">Дипломов: 0</div>
+                    <select id="yearFilter" class="filter-select" onchange="filterAchievements()">
+                        <option value="all">Все годы</option>
+                    </select>
+                </div>
+                <div class="achievements-list" id="achievementsList">—</div>
+            </div>
+
+            <!-- ВКЛАДКА: КАЛЕНДАРЬ (FullCalendar) -->
+            <div id="tab-calendar" class="tab-pane">
+                <div class="calendar-container">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА: ПРОГРАММА ОБУЧЕНИЯ И МАТЕРИАЛЫ -->
+            <div id="tab-program" class="tab-pane">
+                <div id="programContent">
+                    <div class="loading">Загрузка программы...</div>
+                </div>
+                <div class="week-schedule" id="weekScheduleBlock">
+                    <h3>📅 Расписание на эту неделю</h3>
+                    <div id="weekScheduleContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><p>© 2025 IT-Куб. Все права защищены.</p></footer>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let currentStudent = null;
+        let currentGroup = null;
+        let currentDirection = null;
+        let achievementsData = [];
+        let notifications = [];
+        let calendar = null;
+
+        // ========== API ВЫЗОВЫ ==========
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                return await res.json();
+            } catch(e) { console.error(e); return []; }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        // ========== УВЕДОМЛЕНИЯ ==========
+        function loadNotifications() {
+            // В реальной системе здесь будет запрос к API: getParentNotifications?student_id=...
+            // Для демонстрации используем тестовые данные
+            notifications = [
+                { id: 1, title: "Новое расписание", message: "Занятие по Python перенесено на пятницу 15:00", date: "2025-05-14", read: false },
+                { id: 2, title: "Диплом", message: "Ваш ребёнок получил диплом за участие в хакатоне", date: "2025-05-10", read: false }
+            ];
+            updateNotificationBadge();
+            renderNotificationsList();
+        }
+        function updateNotificationBadge() {
+            const unread = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 99 ? '99+' : unread; }
+                else badge.style.display = 'none';
+            }
+        }
+        function renderNotificationsList() {
+            const container = document.getElementById('notificationsList');
+            if (!container) return;
+            if (notifications.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>'; return; }
+            let html = '';
+            for (const n of notifications) {
+                html += `<div class="notification-item ${n.read ? '' : 'unread'}" onclick="markNotificationRead(${n.id})">
+                    <strong>${escapeHtml(n.title)}</strong><br>
+                    <small>${escapeHtml(n.message)}</small><br>
+                    <small>${new Date(n.date).toLocaleDateString('ru-RU')}</small>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+        function markNotificationRead(id) {
+            const n = notifications.find(n => n.id === id);
+            if (n) n.read = true;
+            updateNotificationBadge();
+            renderNotificationsList();
+        }
+        function toggleNotificationsPanel() {
+            const panel = document.getElementById('notificationsPanel');
+            if (panel) panel.classList.toggle('active');
+        }
+
+        // ========== ОСНОВНОЙ ПОИСК УЧЕНИКА ==========
+        async function findStudent() {
+            const snils = document.getElementById('snilsInput').value.trim();
+            if (!snils) { alert('Введите СНИЛС ребёнка'); return; }
+
+            const students = await apiGet('getStudents');
+            currentStudent = students.find(s => s.snils === snils);
+            if (!currentStudent) {
+                alert('Ученик с таким СНИЛС не найден');
+                document.getElementById('studentInfo').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('studentInfo').style.display = 'block';
+            document.getElementById('studentFullName').innerText = currentStudent.full_name || '—';
+            document.getElementById('studentBirth').innerText = currentStudent.birth_date || '—';
+            document.getElementById('studentSchool').innerText = currentStudent.school || '—';
+            document.getElementById('studentPhone').innerText = currentStudent.phone || '—';
+            document.getElementById('studentSnils').innerText = currentStudent.snils || '—';
+
+            // Загружаем данные групп, расписания, конкурсов, программ и т.д.
+            const [groups, enrollments, schedule, employees, contests, participations, events, eventConductings, programs, directions, developments] = await Promise.all([
+                apiGet('getGroups'), apiGet('getGroupEnrollments'), apiGet('getSchedule'),
+                apiGet('getEmployees'), apiGet('getContests'), apiGet('getContestParticipations'),
+                apiGet('getEvents'), apiGet('getEventConductings'), apiGet('getEducationalPrograms'),
+                apiGet('getDirections'), apiGet('getMethodDevelopments')
+            ]);
+
+            const enrollment = enrollments.find(e => e.student_id === currentStudent.id && !e.end_date);
+            currentGroup = enrollment ? groups.find(g => g.id === enrollment.group_id) : null;
+            document.getElementById('studentGroup').innerText = currentGroup ? currentGroup.name : 'Не зачислен';
+            if (currentGroup) {
+                currentDirection = directions.find(d => d.id === currentGroup.direction_id);
+            }
+
+            // 1. Достижения (улучшенные)
+            const studentParticipations = participations.filter(p => p.participant_type === 'student' && p.student_id === currentStudent.id);
+            achievementsData = studentParticipations.map(p => {
+                const contest = contests.find(c => c.id === p.contest_id);
+                return {
+                    id: p.id,
+                    contestName: contest ? contest.name : '—',
+                    date: p.date || '—',
+                    result: p.result || 'Участник',
+                    award: p.award || '',
+                    diplomaUrl: p.diploma_url || null // если в БД есть поле diploma_url
+                };
+            });
+            renderAchievements();
+
+            // 2. Календарь событий (занятия + конкурсы + мероприятия)
+            const calendarEvents = [];
+            // Занятия
+            if (currentGroup) {
+                const groupLessons = schedule.filter(l => l.group_id === currentGroup.id);
+                groupLessons.forEach(l => {
+                    const teacher = employees.find(e => e.id === l.employee_id);
+                    let startTime = l.start_time ? l.start_time : '10:00';
+                    let endTime = l.end_time ? l.end_time : '11:30';
+                    // Для демонстрации используем фиксированные даты (каждую неделю). В реальной системе нужно генерировать даты.
+                    const weekdays = { 'Понедельник':1, 'Вторник':2, 'Среда':3, 'Четверг':4, 'Пятница':5, 'Суббота':6 };
+                    const today = new Date();
+                    const currentDay = today.getDay(); // воскресенье = 0
+                    let targetDay = weekdays[l.weekday] || 1;
+                    let diff = targetDay - (currentDay === 0 ? 7 : currentDay);
+                    let eventDate = new Date(today);
+                    eventDate.setDate(today.getDate() + diff);
+                    calendarEvents.push({
+                        title: `${currentGroup.name} — ${l.topic || 'Занятие'}`,
+                        start: `${eventDate.toISOString().slice(0,10)}T${startTime}`,
+                        end: `${eventDate.toISOString().slice(0,10)}T${endTime}`,
+                        description: `Преподаватель: ${teacher ? teacher.full_name : '—'}`,
+                        color: '#3b82f6'
+                    });
+                });
+            }
+            // Конкурсы (с датами)
+            contests.forEach(c => {
+                if (c.date) {
+                    calendarEvents.push({
+                        title: `🏆 ${c.name}`,
+                        start: c.date,
+                        description: c.status === 'finished' ? 'Завершён' : 'Планируется',
+                        color: c.status === 'finished' ? '#10b981' : '#f59e0b'
+                    });
+                }
+            });
+            // Мероприятия
+            eventConductings.forEach(cond => {
+                if (cond.date) {
+                    const ev = events.find(e => e.id === cond.event_id);
+                    calendarEvents.push({
+                        title: `🎪 ${ev ? ev.name : 'Мероприятие'}`,
+                        start: cond.date,
+                        description: cond.location || '',
+                        color: '#8b5cf6'
+                    });
+                }
+            });
+            renderCalendar(calendarEvents);
+
+            // 3. Программа обучения и материалы
+            renderProgramAndMaterials();
+
+            // 4. Расписание на неделю с возможностью добавить в Google календарь
+            renderWeekSchedule(schedule, employees);
+
+            // Загружаем уведомления
+            loadNotifications();
+        }
+
+        // ===== ДОСТИЖЕНИЯ =====
+        function renderAchievements() {
+            const yearFilter = document.getElementById('yearFilter').value;
+            let filtered = achievementsData;
+            if (yearFilter !== 'all') {
+                filtered = achievementsData.filter(a => a.date && a.date.startsWith(yearFilter));
+            }
+            const diplomaCount = filtered.filter(a => a.result && (a.result.includes('Диплом') || a.result.includes('Победитель'))).length;
+            document.getElementById('diplomaCount').innerHTML = `🏅 Дипломов: ${diplomaCount}`;
+            
+            // Заполняем фильтр годами
+            const yearsSet = new Set();
+            achievementsData.forEach(a => { if (a.date) yearsSet.add(a.date.slice(0,4)); });
+            const yearSelect = document.getElementById('yearFilter');
+            yearSelect.innerHTML = '<option value="all">Все годы</option>';
+            Array.from(yearsSet).sort().reverse().forEach(y => {
+                yearSelect.innerHTML += `<option value="${y}" ${yearFilter===y ? 'selected' : ''}>${y}</option>`;
+            });
+            
+            const container = document.getElementById('achievementsList');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px;">Нет достижений</div>';
+                return;
+            }
+            let html = '';
+            for (const a of filtered) {
+                const year = a.date && a.date !== '—' ? a.date.slice(0,4) : '';
+                html += `
+                    <div class="achievement-item">
+                        <div>
+                            <div class="achievement-name">${escapeHtml(a.contestName)}</div>
+                            <div class="achievement-date">${a.date || '—'}</div>
+                        </div>
+                        <div>
+                            <span class="achievement-result">${escapeHtml(a.result)}</span>
+                            ${a.diplomaUrl ? `<a href="${a.diplomaUrl}" target="_blank" class="diploma-link"><i class="fas fa-file-pdf"></i> Диплом</a>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+        function filterAchievements() { renderAchievements(); }
+
+        // ===== КАЛЕНДАРЬ (FullCalendar) =====
+        function renderCalendar(events) {
+            const calendarEl = document.getElementById('calendar');
+            if (!calendarEl) return;
+            if (calendar) calendar.destroy();
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ru',
+                events: events,
+                eventClick: function(info) {
+                    alert(info.event.title + '\n' + (info.event.extendedProps.description || ''));
+                },
+                headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' }
+            });
+            calendar.render();
+        }
+
+        // ===== ПРОГРАММА ОБУЧЕНИЯ И МАТЕРИАЛЫ =====
+        async function renderProgramAndMaterials() {
+            const container = document.getElementById('programContent');
+            if (!currentDirection) {
+                container.innerHTML = '<div class="program-card">Направление не определено</div>';
+                return;
+            }
+            // Загружаем учебные программы по направлению
+            const programs = await apiGet('getEducationalPrograms');
+            const program = programs.find(p => p.direction_id === currentDirection.id && p.status === 'approved');
+            // Загружаем методические разработки по направлению (можно привязать к группе)
+            const developments = await apiGet('getMethodDevelopments');
+            const materials = developments.filter(d => d.status === 'approved'); // можно фильтровать по направлению
+            
+            let html = `
+                <div class="program-card">
+                    <div class="program-title">📘 ${escapeHtml(currentDirection.name)}</div>
+                    ${program ? `<div class="program-meta">Версия: ${program.version || '1.0'}, Год: ${program.year || '—'}</div>
+                    <div class="program-meta">Статус: Утверждена</div>
+                    <div class="program-link" onclick="alert('Полная программа: ${escapeHtml(program.content || 'Нет описания')}')">Подробнее →</div>` : '<div>Программа не найдена</div>'}
+                </div>
+                <div class="program-card">
+                    <div class="program-title">📁 Учебные материалы</div>
+                    <div class="materials-list" id="materialsList"></div>
+                </div>
+            `;
+            container.innerHTML = html;
+            const materialsContainer = document.getElementById('materialsList');
+            if (materials.length === 0) {
+                materialsContainer.innerHTML = '<div>Нет доступных материалов</div>';
+            } else {
+                let matHtml = '';
+                for (const m of materials) {
+                    matHtml += `
+                        <div class="material-item">
+                            <span class="material-title">${escapeHtml(m.title)}</span>
+                            <button class="material-btn" onclick="window.open('${m.file_url || '#'}', '_blank')">Скачать</button>
+                        </div>
+                    `;
+                }
+                materialsContainer.innerHTML = matHtml;
+            }
+        }
+
+        // ===== РАСПИСАНИЕ НА НЕДЕЛЮ С ПОДСВЕТКОЙ СЕГОДНЯ И GOOGLE КАЛЕНДАРЁМ =====
+        function renderWeekSchedule(schedule, employees) {
+            const container = document.getElementById('weekScheduleContent');
+            if (!currentGroup) {
+                container.innerHTML = '<div>Группа не выбрана</div>';
+                return;
+            }
+            const groupLessons = schedule.filter(l => l.group_id === currentGroup.id);
+            if (groupLessons.length === 0) {
+                container.innerHTML = '<div>Нет расписания на эту неделю</div>';
+                return;
+            }
+            const weekOrder = { 'Понедельник':1, 'Вторник':2, 'Среда':3, 'Четверг':4, 'Пятница':5, 'Суббота':6 };
+            groupLessons.sort((a,b) => (weekOrder[a.weekday]||7) - (weekOrder[b.weekday]||7));
+            
+            const today = new Date();
+            const todayWeekday = today.toLocaleDateString('ru-RU', { weekday: 'long' });
+            
+            let html = '<table class="week-table"><thead><tr><th>День</th><th>Время</th><th>Тема</th><th>Преподаватель</th><th></th></table></thead><tbody>';
+            for (const l of groupLessons) {
+                const isToday = (l.weekday === todayWeekday);
+                const teacher = employees.find(e => e.id === l.employee_id);
+                // Создаем ссылку для добавления в Google календарь
+                const startDateTime = new Date();
+                // Устанавливаем время (для демонстрации используем текущую дату + день недели)
+                const dayOffset = (weekOrder[l.weekday] || 1) - (today.getDay() === 0 ? 7 : today.getDay());
+                const eventDate = new Date(today);
+                eventDate.setDate(today.getDate() + dayOffset);
+                const startStr = `${eventDate.toISOString().slice(0,10)}T${l.start_time || '10:00'}:00`;
+                const endStr = `${eventDate.toISOString().slice(0,10)}T${l.end_time || '11:30'}:00`;
+                const googleUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(l.topic || 'Занятие')}&dates=${startStr.replace(/[-:]/g, '')}/${endStr.replace(/[-:]/g, '')}&details=${encodeURIComponent(`Группа: ${currentGroup.name}, Преподаватель: ${teacher ? teacher.full_name : ''}`)}&location=IT-Куб`;
+                
+                html += `<tr class="${isToday ? 'today-row' : ''}">
+                    <td><strong>${escapeHtml(l.weekday)}</strong> ${isToday ? '(сегодня)' : ''}</td>
+                    <td>${l.start_time || '—'} — ${l.end_time || '—'}</td>
+                    <td>${escapeHtml(l.topic || '—')}</td>
+                    <td>${teacher ? escapeHtml(teacher.full_name) : '—'}</td>
+                    <td><a href="${googleUrl}" target="_blank" class="google-cal-btn"><i class="fab fa-google"></i> Добавить</a></td>
+                </tr>`;
+            }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // ===== ВКЛАДКИ =====
+        function setupTabs() {
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    btns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+                    document.getElementById(`tab-${target}`).classList.add('active');
+                    if (target === 'calendar' && calendar) {
+                        setTimeout(() => calendar.updateSize(), 100);
+                    }
+                });
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || user.role !== 'parent') {
+                window.location.href = 'login.html';
+            }
+            setupTabs();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мероприятия — IT-Куб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f36;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4d 0%, #1a3a5f 100%);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+        .logo i {
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 32px;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav a:hover {
+            color: white;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #1e3c72;
+            padding: 16px 24px;
+        }
+        .mobile-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        .hero-particles {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: particleMove 20s linear infinite;
+        }
+        @keyframes particleMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(5%, 2%); }
+            50% { transform: translate(10%, 5%); }
+            75% { transform: translate(5%, 3%); }
+            100% { transform: translate(0, 0); }
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 8px 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .hero-badge i {
+            color: #fbbf24;
+            margin-right: 10px;
+        }
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+        .hero-title-gradient {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(255,255,255,0.75);
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        .hero-stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-stat-card {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            min-width: 140px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .hero-stat-card i {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .hero-stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+        }
+        .hero-stat-card .stat-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+        }
+        .hero-wave {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .hero-wave svg {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 60px;
+        }
+        .events-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+        }
+        .event-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .event-card-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 24px;
+            color: white;
+        }
+        .event-type {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .event-card-header h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .event-card-body {
+            padding: 24px;
+        }
+        .event-detail {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .event-detail:last-child {
+            border-bottom: none;
+        }
+        .event-detail i {
+            width: 24px;
+            color: #667eea;
+            font-size: 18px;
+        }
+        .event-detail span {
+            color: #4b5563;
+            font-size: 14px;
+        }
+        .event-card-footer {
+            padding: 16px 24px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .event-participants {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #059669;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-register {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff !important;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(102,126,234,0.3);
+        }
+        .btn-register:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(102,126,234,0.5);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+        .register-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .register-modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 450px;
+            animation: fadeInUp 0.3s ease;
+        }
+        .register-modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .register-modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .register-modal-close:hover {
+            opacity: 0.7;
+        }
+        .register-modal-body {
+            padding: 24px;
+        }
+        .register-modal-body .form-group {
+            margin-bottom: 16px;
+        }
+        .register-modal-body label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .register-modal-body input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        .register-modal-footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            gap: 12px;
+        }
+        .btn-register-submit {
+            flex: 1;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-register-cancel {
+            flex: 1;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 48px 0 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links h4, .footer-contacts h4 {
+            color: white;
+            margin-bottom: 16px;
+        }
+        .footer-links a {
+            display: block;
+            color: #9ca3af;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: white;
+        }
+        .footer-contacts p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #374151;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #6b7280;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero-title {
+                font-size: 32px;
+            }
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-stats-row {
+                gap: 15px;
+            }
+            .hero-stat-card {
+                padding: 15px 20px;
+                min-width: 100px;
+            }
+            .hero-stat-card .stat-value {
+                font-size: 24px;
+            }
+            .header-inner {
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span>IT-КУБ</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="events.html" class="active">Мероприятия</a>
+                <a href="publications.html">Наука</a>
+                <a href="schedule.html">Расписание</a>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вход</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Главная</a>
+        <a href="directions.html">Направления</a>
+        <a href="teachers.html">Сотрудники</a>
+        <a href="contests.html">Конкурсы</a>
+        <a href="events.html">Мероприятия</a>
+        <a href="publications.html">Наука</a>
+        <a href="schedule.html">Расписание</a>
+        <a href="login.html">Вход</a>
+    </div>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-particles"></div>
+            <div class="hero-container" style="position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+                <div class="hero-badge">
+                    <i class="fas fa-calendar-star"></i>
+                    <span>Образовательные события</span>
+                </div>
+                <h1 class="hero-title">
+                    Наши <span class="hero-title-gradient">мероприятия</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Открытые профпробы, мастер-классы и образовательные события<br>для школьников, педагогов и всех, кто интересуется IT
+                </p>
+                <div class="hero-stats-row">
+                    <div class="hero-stat-card">
+                        <i class="fas fa-briefcase" style="color: #60a5fa;"></i>
+                        <div class="stat-value" id="profTestCount">0</div>
+                        <div class="stat-label">Профпроб</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <i class="fas fa-chalkboard-user" style="color: #34d399;"></i>
+                        <div class="stat-value" id="masterClassCount">0</div>
+                        <div class="stat-label">Мастер-классов</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <i class="fas fa-users" style="color: #fbbf24;"></i>
+                        <div class="stat-value" id="totalParticipants">0</div>
+                        <div class="stat-label">Участников</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-wave">
+                <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+                    <path d="M0,0 C240,50 480,80 720,80 C960,80 1200,50 1440,0 L1440,100 L0,100 Z" fill="#f3f4f6"></path>
+                </svg>
+            </div>
+        </section>
+
+        <section>
+            <div class="events-container">
+                <div class="events-grid" id="eventsGrid">
+                    <div class="loading">Загрузка мероприятий...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="registerModal" class="register-modal">
+        <div class="register-modal-content">
+            <div class="register-modal-header">
+                <h3><i class="fas fa-envelope"></i> Запись на мероприятие</h3>
+                <span class="register-modal-close" onclick="closeRegisterModal()">&times;</span>
+            </div>
+            <div class="register-modal-body">
+                <p id="registerEventName"></p>
+                <div class="form-group">
+                    <label>Ваше ФИО *</label>
+                    <input type="text" id="registerName" placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="form-group">
+                    <label>Email для подтверждения</label>
+                    <input type="email" id="registerEmail" placeholder="example@mail.ru">
+                </div>
+                <div class="form-group">
+                    <label>Телефон *</label>
+                    <input type="tel" id="registerPhone" placeholder="+7 (999) 123-45-67">
+                </div>
+            </div>
+            <div class="register-modal-footer">
+                <button class="btn-register-submit" onclick="submitRegistration()">Отправить заявку</button>
+                <button class="btn-register-cancel" onclick="closeRegisterModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-info">
+                <div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+                <p>Центр цифрового образования детей</p>
+                <p>Ангарск, 2025</p>
+            </div>
+            <div class="footer-links">
+                <h4>Разделы</h4>
+                <a href="directions.html">Направления</a>
+                <a href="teachers.html">Сотрудники</a>
+                <a href="contests.html">Конкурсы</a>
+                <a href="schedule.html">Расписание</a>
+            </div>
+            <div class="footer-contacts">
+                <h4>Контакты</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Ленинградский пр-т, 13</p>
+                <p><i class="fas fa-phone"></i> +7 (901) 659-59-04</p>
+                <p><i class="fas fa-envelope"></i> itcube@angarsk.edu.ru</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>© 2025 IT-Куб. Все права защищены.</p></div>
+    </footer>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let currentEventId = null;
+        let currentEventName = '';
+        let eventsData = [];
+        let eventConductingsData = [];
+        let employeesData = [];
+
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+        }
+
+        async function apiGet(action) {
+            try {
+                const res = await fetch(`api.php?action=${action}`);
+                if (!res.ok) return [];
+                return await res.json();
+            } catch(e) {
+                console.error(`API Error ${action}:`, e);
+                return [];
+            }
+        }
+
+        async function apiPost(action, data) {
+            try {
+                const res = await fetch(`api.php?action=${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await res.json();
+            } catch(e) {
+                console.error(e);
+                return { success: false };
+            }
+        }
+
+        // ========== СТАТИСТИКА ==========
+        async function updateEventStats() {
+            const events = await apiGet('getEvents');
+            const conductings = await apiGet('getEventConductings');
+            const registrations = await apiGet('getEventRegistrations');
+
+            let profTestCount = 0;
+            let masterClassCount = 0;
+            let totalParticipants = 0;
+
+            for (const cond of conductings) {
+                const event = events.find(e => e.id === cond.event_id);
+                if (event) {
+                    if (event.type === 'prof_test') profTestCount++;
+                    if (event.type === 'master_class_school' || event.type === 'master_class_teacher') masterClassCount++;
+                }
+                totalParticipants += cond.participants_count || 0;
+                totalParticipants += (registrations || []).filter(r => r.event_conducting_id === cond.id).length;
+            }
+
+            document.getElementById('profTestCount').textContent = profTestCount;
+            document.getElementById('masterClassCount').textContent = masterClassCount;
+            document.getElementById('totalParticipants').textContent = totalParticipants;
+        }
+
+        // ========== РЕНДЕР МЕРОПРИЯТИЙ ==========
+        async function renderEvents() {
+            const container = document.getElementById('eventsGrid');
+            if (!container) return;
+            container.innerHTML = '<div class="loading">Загрузка мероприятий...</div>';
+
+            try {
+                const [conductings, events, employees] = await Promise.all([
+                    apiGet('getEventConductings'),
+                    apiGet('getEvents'),
+                    apiGet('getEmployees')
+                ]);
+
+                eventConductingsData = conductings;
+                eventsData = events;
+                employeesData = employees;
+
+                if (!conductings.length) {
+                    container.innerHTML = '<div class="loading">Нет мероприятий</div>';
+                    return;
+                }
+
+                const typeLabels = {
+                    prof_test: 'Профпроба',
+                    master_class_school: 'МК для школ',
+                    master_class_teacher: 'МК для педагогов'
+                };
+                const typeIcons = {
+                    prof_test: 'fa-briefcase',
+                    master_class_school: 'fa-chalkboard-user',
+                    master_class_teacher: 'fa-users'
+                };
+
+                container.innerHTML = conductings.map(cond => {
+                    const event = events.find(e => e.id === cond.event_id);
+                    const employee = employees.find(e => e.id === cond.employee_id);
+                    return `
+                        <div class="event-card">
+                            <div class="event-card-header">
+                                <div class="event-type">
+                                    <i class="fas ${typeIcons[event?.type] || 'fa-calendar'}"></i> 
+                                    ${typeLabels[event?.type] || '—'}
+                                </div>
+                                <h3>${event ? escapeHtml(event.name) : '—'}</h3>
+                            </div>
+                            <div class="event-card-body">
+                                <div class="event-detail">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>${cond.date || '—'}</span>
+                                </div>
+                                <div class="event-detail">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>${escapeHtml(cond.location || '—')}</span>
+                                </div>
+                                <div class="event-detail">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <span>${employee ? escapeHtml(employee.full_name) : '—'}</span>
+                                </div>
+                            </div>
+                            <div class="event-card-footer">
+                                <div class="event-participants">
+                                    <i class="fas fa-user-friends"></i> 
+                                    ${cond.participants_count || 0} участников
+                                </div>
+                                <button class="btn-register" onclick='openRegisterModal(${cond.id}, "${escapeHtml(event?.name || 'Мероприятие').replace(/"/g, '&quot;')}")'>
+                                    Записаться
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                console.error(e);
+                container.innerHTML = '<div class="loading">Ошибка загрузки данных</div>';
+            }
+        }
+
+        // ========== МОДАЛЬНОЕ ОКНО ЗАПИСИ ==========
+        function openRegisterModal(eventId, eventName) {
+            currentEventId = eventId;
+            currentEventName = eventName;
+            document.getElementById('registerEventName').innerHTML = `<strong>${escapeHtml(eventName)}</strong>`;
+            document.getElementById('registerModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('registerName').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPhone').value = '';
+        }
+
+        // ========== ОТПРАВКА ЗАПИСИ НА МЕРОПРИЯТИЕ ==========
+        async function submitRegistration() {
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const phone = document.getElementById('registerPhone').value.trim();
+
+            if (!name || !phone) {
+                alert('Пожалуйста, введите ФИО и телефон');
+                return;
+            }
+
+            const result = await apiPost('addEventRegistration', {
+                event_conducting_id: currentEventId,
+                name: name,
+                email: email,
+                phone: phone,
+                created_at: new Date().toISOString().slice(0, 10)
+            });
+
+            if (result.success) {
+                alert(`✅ Вы успешно записались на "${currentEventName}"!`);
+                closeRegisterModal();
+                await updateEventStats();
+            } else {
+                alert('Ошибка при записи. Пожалуйста, попробуйте позже.');
+            }
+        }
+
+        // ========== МОБИЛЬНОЕ МЕНЮ ==========
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.style.display = mobileMenu.style.display === 'flex' ? 'none' : 'flex';
+                });
+            }
+        }
+
+        // ========== ЗАПУСК ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            await renderEvents();
+            await updateEventStats();
+            initMobileMenu();
+        });
+    </script>
+</body>
+</html>

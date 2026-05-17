@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Админ-панель — IT-Куб (полная версия с отчётами и календарём)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- FullCalendar для календаря мероприятий -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.js"></script>
+    <!-- Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#f0f2f5;color:#1a1f36;transition:background 0.3s, color 0.3s}
+        
+        /* ========== ТЁМНАЯ ТЕМА ========== */
+        body.dark-theme{background:#0f172a;color:#e2e8f0}
+        body.dark-theme .admin-stat-card,body.dark-theme .admin-tabs,body.dark-theme .tab-content,
+        body.dark-theme .table-wrapper,body.dark-theme .modal-content,body.dark-theme .confirm-box,
+        body.dark-theme .export-buttons,body.dark-theme .filter-group select,body.dark-theme .search-box,
+        body.dark-theme .pagination button{background:#1e293b;color:#e2e8f0;border-color:#334155}
+        body.dark-theme .uniform-table th{background:#0f2b4d}
+        body.dark-theme .uniform-table td{border-bottom-color:#334155}
+        body.dark-theme .uniform-table tr:hover td{background:#2d3a4a}
+        body.dark-theme .badge,body.dark-theme .status-badge{color:#1a1f36}
+        body.dark-theme .welcome-card,body.dark-theme .stat-card,body.dark-theme .teacher-card,
+        body.dark-theme .group-card,body.dark-theme .achievement-card{background:#1e293b;border-color:#334155}
+        body.dark-theme .btn-outline{border-color:#64748b;color:#94a3b8}
+        body.dark-theme .btn-outline:hover{background:#334155;color:white}
+        
+        /* ========== ОСНОВНЫЕ СТИЛИ ========== */
+        .header{background:linear-gradient(135deg,#0f2b4d,#1a3a5f);padding:0 40px;position:sticky;top:0;z-index:1000}
+        .header-inner{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:15px}
+        .logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;color:white}
+        .logo i{font-size:28px}
+        .nav{display:flex;gap:32px;flex-wrap:wrap}
+        .nav a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:24px;font-weight:500;transition:0.3s}
+        .nav a:hover{color:white}
+        .btn-outline{border:2px solid white;background:transparent;color:white;padding:8px 20px;border-radius:30px;text-decoration:none;font-weight:500;cursor:pointer}
+        .btn-outline:hover{background:white;color:#1e3c72}
+        .mobile-menu-btn{display:none;background:none;border:none;color:white;font-size:24px;cursor:pointer}
+        .mobile-menu{display:none;flex-direction:column;background:#1e3c72;padding:16px 24px}
+        .mobile-menu a{color:white;text-decoration:none;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.2)}
+        
+        /* ========== ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ ========== */
+        .admin-toolbar{background:white;border-radius:16px;padding:16px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+        body.dark-theme .admin-toolbar{background:#1e293b}
+        .global-search{flex:1;min-width:250px;position:relative}
+        .global-search input{width:100%;padding:12px 16px 12px 40px;border:2px solid #e2e8f0;border-radius:40px;font-size:14px;background:white}
+        .global-search i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#94a3b8}
+        .toolbar-buttons{display:flex;gap:10px;flex-wrap:wrap}
+        .theme-toggle{background:#f1f5f9;border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px}
+        .user-timer{background:#f1f5f9;padding:8px 16px;border-radius:30px;font-size:13px;font-weight:500}
+        body.dark-theme .theme-toggle,body.dark-theme .user-timer{background:#334155;color:white}
+        
+        /* ========== ОСНОВНОЙ КОНТЕЙНЕР ========== */
+        .admin-container{max-width:1400px;margin:0 auto;padding:30px 20px}
+        .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;margin-bottom:30px}
+        .admin-stat-card{background:white;padding:20px;border-radius:16px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.05);cursor:pointer;transition:transform 0.2s}
+        .admin-stat-card:hover{transform:translateY(-3px)}
+        .admin-stat-card i{font-size:32px;color:#667eea;margin-bottom:10px}
+        .admin-stat-value{font-size:28px;font-weight:700}
+        
+        /* ========== ВКЛАДКИ ========== */
+        .admin-tabs{display:flex;gap:8px;background:white;border-radius:12px;padding:10px;margin-bottom:30px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,0.05);max-height:250px;overflow-y:auto}
+        .admin-tab{padding:10px 20px;background:none;border:none;cursor:pointer;font-weight:500;border-radius:8px;transition:all 0.3s;font-size:13px;white-space:nowrap}
+        .admin-tab:hover{background:#f3f4f6}
+        .admin-tab.active{background:#667eea;color:white}
+        .tab-content{display:none;background:white;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,0.05);overflow-x:auto}
+        .tab-content.active{display:block}
+        
+        /* ========== КНОПКИ ========== */
+        .btn-add{background:#10b981;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;margin-right:10px;margin-bottom:10px}
+        .btn-add:hover{background:#059669}
+        .btn-edit{background:#3b82f6;color:white;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-right:5px}
+        .btn-edit:hover{background:#2563eb}
+        .btn-delete{background:#ef4444;color:white;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+        .btn-delete:hover{background:#dc2626}
+        .btn-export{background:#22c55e;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;margin-right:10px;margin-bottom:10px}
+        .btn-print{background:#8b5cf6;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;margin-right:10px;margin-bottom:10px}
+        .btn-sm{background:#e2e8f0;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px}
+        .favorite-star{cursor:pointer;color:#fbbf24;font-size:16px}
+        .favorite-star.active{color:#f59e0b}
+        
+        /* ========== ТАБЛИЦЫ ========== */
+        .table-wrapper{overflow-x:auto;margin-top:20px;border-radius:12px;border:1px solid #e2e8f0;background:white}
+        .uniform-table{width:100%;border-collapse:collapse;font-size:14px}
+        .uniform-table th{background:#1e3c72;color:white;padding:12px 16px;text-align:left;font-weight:600;cursor:pointer;user-select:none}
+        .uniform-table th:hover{background:#2a5298}
+        .uniform-table th i{font-size:12px;margin-left:8px;opacity:0.7}
+        .uniform-table td{padding:10px 16px;border-bottom:1px solid #e2e8f0}
+        .uniform-table tr:hover td{background:#f8fafc}
+        .uniform-table tr.favorite{background:#fef3c7}
+        body.dark-theme .uniform-table tr.favorite{background:#4d3e1a}
+        
+        /* ========== БЕЙДЖИ СТАТУСОВ ========== */
+        .status-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+        .status-active{background:#d1fae5;color:#059669}
+        .status-inactive{background:#fee2e2;color:#ef4444}
+        .status-finished{background:#d1fae5;color:#059669}
+        .status-planned{background:#fef3c7;color:#d97706}
+        .status-approved{background:#d1fae5;color:#059669}
+        .status-pending{background:#fef3c7;color:#d97706}
+        .status-draft{background:#e5e7eb;color:#6b7280}
+        
+        /* ========== ФИЛЬТРЫ И ПОИСК ========== */
+        .search-box{width:100%;max-width:300px;padding:10px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:14px;margin-bottom:15px}
+        .filter-group{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+        .filter-group label{font-weight:500;font-size:14px}
+        .filter-select{padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:white;font-size:14px}
+        .date-range{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        
+        /* ========== ПАГИНАЦИЯ ========== */
+        .pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+        .pagination button{padding:6px 12px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;font-size:13px}
+        .pagination button:disabled{opacity:0.5;cursor:not-allowed}
+        
+        /* ========== МОДАЛЬНЫЕ ОКНА ========== */
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;justify-content:center;align-items:center}
+        .modal-content{background:white;padding:30px;border-radius:20px;max-width:800px;width:90%;max-height:85vh;overflow-y:auto}
+        .modal-content input,.modal-content select,.modal-content textarea{width:100%;padding:10px;margin:10px 0;border:1px solid #ddd;border-radius:8px;font-size:14px}
+        .modal-content label{font-weight:600;margin-top:12px;display:block}
+        .drag-drop-area{border:2px dashed #cbd5e1;border-radius:12px;padding:30px;text-align:center;margin:15px 0;cursor:pointer;transition:all 0.2s}
+        .drag-drop-area.drag-over{background:#e0e7ff;border-color:#667eea}
+        .modal-buttons{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+        .btn-save{background:#10b981;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:500}
+        .btn-cancel{background:#6b7280;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:500}
+        
+        /* ========== ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ========== */
+        .confirm-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:2000;justify-content:center;align-items:center}
+        .confirm-overlay.active{display:flex}
+        .confirm-box{background:white;border-radius:20px;padding:30px;max-width:450px;width:90%;text-align:center}
+        .confirm-box i{font-size:48px;color:#ef4444;margin-bottom:16px}
+        .confirm-box h3{font-size:20px;margin-bottom:10px}
+        .confirm-buttons{display:flex;gap:12px;margin-top:20px}
+        .btn-confirm-delete{background:#ef4444;color:white;flex:1;padding:12px;border-radius:12px;border:none;cursor:pointer;font-weight:600}
+        .btn-confirm-cancel{background:#f3f4f6;color:#6b7280;flex:1;padding:12px;border-radius:12px;border:none;cursor:pointer;font-weight:600}
+        
+        /* ========== ЧАТ/УВЕДОМЛЕНИЯ ========== */
+        .notifications-panel{position:fixed;bottom:20px;right:20px;width:350px;background:white;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,0.2);z-index:1500;display:none;flex-direction:column;max-height:500px;overflow:hidden}
+        .notifications-panel.active{display:flex}
+        .notifications-header{background:#1e3c72;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+        .notifications-list{flex:1;overflow-y:auto;max-height:400px}
+        .notification-item{padding:12px;border-bottom:1px solid #e2e8f0;cursor:pointer}
+        .notification-item:hover{background:#f8fafc}
+        .notification-item.unread{background:#eff6ff}
+        .notification-bell{position:relative;cursor:pointer;font-size:20px;color:white}
+        .notification-badge{position:absolute;top:-8px;right:-8px;background:#ef4444;color:white;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center}
+        
+        /* ========== КАЛЕНДАРЬ ========== */
+        .calendar-container{background:white;border-radius:16px;padding:20px;margin-bottom:20px}
+        #calendar{max-width:100%;margin:0 auto}
+        .fc-event{cursor:pointer}
+        
+        /* ========== ФУТЕР ========== */
+        .footer{background:#1f2937;color:#9ca3af;padding:48px 0 24px;margin-top:60px}
+        .footer-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px;margin-bottom:32px}
+        .footer-logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:white;margin-bottom:16px}
+        .footer-bottom{text-align:center;padding-top:24px;border-top:1px solid #374151}
+        .loading{text-align:center;padding:40px;color:#6b7280}
+        
+        /* ========== АДАПТИВНОСТЬ ========== */
+        @media (max-width:768px){
+            .header-inner{flex-direction:column;gap:16px;padding:16px 20px}
+            .nav{flex-wrap:wrap;justify-content:center;gap:16px}
+            .admin-tab{padding:8px 14px;font-size:12px}
+            .admin-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+            .admin-stat-card{padding:12px}
+            .admin-stat-value{font-size:20px}
+            .uniform-table th,.uniform-table td{padding:8px 10px;font-size:12px}
+            .notifications-panel{width:calc(100% - 40px);right:20px;left:20px}
+            .modal-content{width:95%;padding:20px}
+        }
+        
+        @keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div>
+        <nav class="nav">
+            <a href="index.html">Главная</a>
+            <a href="directions.html">Направления</a>
+            <a href="teachers.html">Сотрудники</a>
+            <a href="contests.html">Конкурсы</a>
+            <a href="events.html">Мероприятия</a>
+            <a href="science.html">Наука</a>
+            <a href="schedule.html">Расписание</a>
+        </nav>
+        <div class="auth-buttons" style="display:flex;align-items:center;gap:15px">
+            <div class="notification-bell" onclick="toggleNotificationsPanel()">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+            <span style="color:white;"><i class="fas fa-shield-alt"></i> Администратор</span>
+            <span class="user-timer" id="sessionTimer">30:00</span>
+            <a href="#" class="btn-outline" onclick="logout()">Выйти</a>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Главная</a>
+    <a href="directions.html">Направления</a>
+    <a href="teachers.html">Сотрудники</a>
+    <a href="contests.html">Конкурсы</a>
+    <a href="events.html">Мероприятия</a>
+    <a href="science.html">Наука</a>
+    <a href="schedule.html">Расписание</a>
+    <a href="login.html">Выход</a>
+</div>
+
+<div class="admin-container">
+    <h2 style="margin-bottom:20px;"><i class="fas fa-shield-alt"></i> Панель администратора</h2>
+    
+    <!-- Верхняя панель с глобальным поиском -->
+    <div class="admin-toolbar">
+        <div class="global-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="globalSearchInput" placeholder="Глобальный поиск по всем таблицам...">
+        </div>
+        <div class="toolbar-buttons">
+            <button class="btn-add" style="background:#3b82f6;" onclick="downloadBackup()"><i class="fas fa-download"></i> Бэкап</button>
+            <button class="btn-add" style="background:#f59e0b;" onclick="uploadBackup()"><i class="fas fa-upload"></i> Восстановить</button>
+            <button class="btn-add" style="background:#8b5cf6;" onclick="exportAllReports()"><i class="fas fa-file-pdf"></i> Все отчёты PDF</button>
+            <input type="file" id="backupFileInput" style="display:none;" accept=".json" onchange="restoreBackup(event)">
+        </div>
+    </div>
+
+    <!-- Блок статистики (дашборд с графиками) -->
+    <div class="admin-stats" id="adminStats">
+        <div class="admin-stat-card"><i class="fas fa-chart-line"></i><div class="admin-stat-value" id="statDirections">—</div><div>Направлений</div></div>
+        <div class="admin-stat-card"><i class="fas fa-users"></i><div class="admin-stat-value" id="statEmployees">—</div><div>Сотрудников</div></div>
+        <div class="admin-stat-card"><i class="fas fa-user-graduate"></i><div class="admin-stat-value" id="statStudents">—</div><div>Учеников</div></div>
+        <div class="admin-stat-card"><i class="fas fa-trophy"></i><div class="admin-stat-value" id="statContests">—</div><div>Конкурсов</div></div>
+        <div class="admin-stat-card"><i class="fas fa-calendar-check"></i><div class="admin-stat-value" id="statEvents">—</div><div>Мероприятий</div></div>
+        <div class="admin-stat-card"><i class="fas fa-graduation-cap"></i><div class="admin-stat-value" id="statCourses">—</div><div>Курсов ПК</div></div>
+    </div>
+    
+    <!-- Графики на дашборде -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px;margin-bottom:30px" id="dashboardCharts">
+        <div style="background:white;border-radius:16px;padding:20px"><canvas id="teachersChart"></canvas><p style="text-align:center;margin-top:10px">Нагрузка педагогов</p></div>
+        <div style="background:white;border-radius:16px;padding:20px"><canvas id="contestsChart"></canvas><p style="text-align:center;margin-top:10px">Участие в конкурсах</p></div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="admin-tabs" id="adminTabs"></div>
+
+    <!-- Контейнеры для таблиц (23 таблицы) -->
+    <div id="tab-directions" class="tab-content"></div><div id="tab-employees" class="tab-content"></div>
+    <div id="tab-students" class="tab-content"></div><div id="tab-groups" class="tab-content"></div>
+    <div id="tab-schedule" class="tab-content"></div><div id="tab-contests" class="tab-content"></div>
+    <div id="tab-contestParticipations" class="tab-content"></div><div id="tab-contestDocuments" class="tab-content"></div>
+    <div id="tab-jury" class="tab-content"></div><div id="tab-events" class="tab-content"></div>
+    <div id="tab-eventConductings" class="tab-content"></div><div id="tab-eventRegistrations" class="tab-content"></div>
+    <div id="tab-publications" class="tab-content"></div><div id="tab-courses" class="tab-content"></div>
+    <div id="tab-courseCompletions" class="tab-content"></div><div id="tab-teacherAchievements" class="tab-content"></div>
+    <div id="tab-educationalPrograms" class="tab-content"></div><div id="tab-classrooms" class="tab-content"></div>
+    <div id="tab-qualificationPlan" class="tab-content"></div><div id="tab-methodWorkLog" class="tab-content"></div>
+    <div id="tab-methodDevelopments" class="tab-content"></div><div id="tab-methodPlans" class="tab-content"></div>
+    <div id="tab-groupEnrollments" class="tab-content"></div>
+    
+    <!-- НОВЫЕ ВКЛАДКИ -->
+    <div id="tab-reports" class="tab-content"></div>
+    <div id="tab-performance" class="tab-content"></div>
+    <div id="tab-calendar" class="tab-content"></div>
+    <div id="tab-log" class="tab-content"></div>
+	<div id="tab-resetRequests" class="tab-content"></div>
+</div>
+
+<!-- Панель уведомлений -->
+<div id="notificationsPanel" class="notifications-panel">
+    <div class="notifications-header">
+        <span><i class="fas fa-bell"></i> Уведомления</span>
+        <i class="fas fa-times" onclick="toggleNotificationsPanel()" style="cursor:pointer"></i>
+    </div>
+    <div class="notifications-list" id="notificationsList">
+        <div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-info"><div class="footer-logo"><i class="fas fa-cube"></i><span>IT-КУБ</span></div><p>Центр цифрового образования детей</p></div>
+        <div class="footer-contacts"><h4>Контакты</h4><p><i class="fas fa-map-marker-alt"></i> г. Ангарск, ул. 17-й квартал, 15</p></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 IT-Куб. Все права защищены.</p></div>
+</footer>
+
+<div id="confirmOverlay" class="confirm-overlay">
+    <div class="confirm-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Подтверждение удаления</h3>
+        <p id="confirmMessage">Вы действительно хотите удалить эту запись?</p>
+        <div class="confirm-buttons">
+            <button class="btn-confirm-cancel" onclick="closeConfirm()">Отмена</button>
+            <button class="btn-confirm-delete" onclick="confirmDelete()">Да, удалить</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Добавить запись</h3>
+        <div id="modalForm"></div>
+        <div class="modal-buttons">
+            <button class="btn-save" onclick="saveModalData()"><i class="fas fa-save"></i> Сохранить</button>
+            <button class="btn-cancel" onclick="closeModal()"><i class="fas fa-times"></i> Отмена</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ЧАСТЬ 2: Глобальные переменные, API, вспомогательные функции + глобальный поиск + тёмная тема + авто-выход
+// (продолжение в следующем сообщении)
+// ======================== ЧАСТЬ 2: ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И API ========================
+let currentModalType = null;
+let currentEditId = null;
+let pendingDeleteType = null;
+let pendingDeleteId = null;
+let allDataCache = {};
+let tableState = {};
+let currentSortColumn = {};
+let currentSortOrder = {};
+let favoriteItems = JSON.parse(localStorage.getItem('favoriteItems') || '{}');
+let actionLog = JSON.parse(localStorage.getItem('actionLog') || '[]');
+let notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+let sessionTimerInterval = null;
+let sessionTimeLeft = 30 * 60; // 30 минут в секундах
+let charts = {};
+
+// ======================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ========================
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+}
+
+function showNotification(message, type = 'success') {
+    const div = document.createElement('div');
+    div.style.cssText = `position:fixed; bottom:20px; right:20px; background:${type==='success'?'#10b981':type==='error'?'#ef4444':'#3b82f6'}; color:white; padding:12px 24px; border-radius:12px; z-index:10000; font-size:14px; font-weight:500; box-shadow:0 4px 12px rgba(0,0,0,0.15); animation:slideInRight 0.3s ease;`;
+    div.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${message}`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+}
+
+// ======================== API ЗАПРОСЫ ========================
+async function apiCall(action, method = 'GET', data = null, id = null) {
+    let url = `api.php?action=${action}`;
+    if (id !== null && (method === 'PUT' || method === 'DELETE')) url += `&id=${id}`;
+    const options = { method, headers: { 'Content-Type': 'application/json' } };
+    if (data && (method === 'POST' || method === 'PUT')) options.body = JSON.stringify(data);
+    try {
+        const resp = await fetch(url, options);
+        const result = await resp.json();
+        if (result.error) throw new Error(result.error);
+        // Логируем действие
+        addToLog({ action: `${method} ${action}`, data: data, timestamp: new Date().toISOString() });
+        return result;
+    } catch(e) {
+        console.error(e);
+        showNotification(e.message, 'error');
+        return null;
+    }
+}
+
+// ======================== ЖУРНАЛ ДЕЙСТВИЙ (ЛОГ) ========================
+function addToLog(entry) {
+    const logEntry = {
+        id: Date.now(),
+        user: JSON.parse(localStorage.getItem('currentUser') || '{}').login || 'admin',
+        action: entry.action,
+        details: JSON.stringify(entry.data || {}),
+        timestamp: entry.timestamp || new Date().toISOString(),
+        ip: '127.0.0.1'
+    };
+    actionLog.unshift(logEntry);
+    if (actionLog.length > 1000) actionLog = actionLog.slice(0, 1000);
+    localStorage.setItem('actionLog', JSON.stringify(actionLog));
+    renderLogTable();
+}
+
+async function renderLogTable() {
+    const container = document.getElementById('tab-log');
+    if (!container) return;
+    // Создаём структуру вкладки с кнопкой и контейнером для таблицы
+    container.innerHTML = `
+        <div class="section-header">
+            <h3><i class="fas fa-history"></i> Журнал действий</h3>
+            <button class="btn-add" onclick="openAddLogModal()"><i class="fas fa-plus"></i> Добавить запись в журнал</button>
+        </div>
+        <div id="logTableContainer"></div>
+    `;
+    const logContainer = document.getElementById('logTableContainer');
+    if (!logContainer) return;
+
+    if (actionLog.length === 0) {
+        logContainer.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>Журнал пуст. Вы можете добавить запись вручную.</p></div>';
+        return;
+    }
+
+    let html = '<div class="table-wrapper"><table class="uniform-table" id="logList"><thead><tr><th>ID</th><th>Пользователь</th><th>Действие</th><th>Подробности</th><th>Дата/время</th><th>Действия</th></tr></thead><tbody>';
+    for (const log of actionLog.slice(0, 200)) {
+        html += `<tr>
+            <td>${log.id}</td>
+            <td>${escapeHtml(log.user)}</td>
+            <td>${escapeHtml(log.action)}</td>
+            <td>${escapeHtml(log.details?.substring(0, 80) || '—')}</td>
+            <td>${new Date(log.timestamp).toLocaleString('ru-RU')}</td>
+            <td><button class="btn-sm btn-delete" onclick="deleteLogEntry(${log.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+        </tr>`;
+    }
+    html += '</tbody></table></div>';
+    logContainer.innerHTML = html;
+}
+// Функция открытия модального окна для добавления записи в журнал
+function openAddLogModal() {
+    currentModalType = 'logEntry';
+    currentEditId = null;
+    const modalTitle = document.getElementById('modalTitle');
+    const modalForm = document.getElementById('modalForm');
+    modalTitle.innerText = 'Добавить запись в журнал';
+    modalForm.innerHTML = `
+        <label>Пользователь *</label>
+        <input type="text" id="logUser" placeholder="admin / методист / педагог" value="admin">
+        <label>Действие *</label>
+        <input type="text" id="logAction" placeholder="например: Создан отчёт, Изменено расписание">
+        <label>Подробности (описание)</label>
+        <textarea id="logDetails" rows="3" placeholder="Дополнительная информация..."></textarea>
+    `;
+    document.getElementById('modal').style.display = 'flex';
+}
+
+// Функция сохранения ручной записи в журнал (вызывается из saveModalData)
+function saveLogEntryManually() {
+    const user = document.getElementById('logUser')?.value.trim();
+    const action = document.getElementById('logAction')?.value.trim();
+    const details = document.getElementById('logDetails')?.value.trim() || '';
+    if (!user || !action) {
+        showNotification('Заполните все обязательные поля (Пользователь и Действие)', 'error');
+        return false;
+    }
+    addToLog({
+        action: action,
+        data: { description: details, manual: true },
+        timestamp: new Date().toISOString(),
+        user: user
+    });
+    showNotification('Запись добавлена в журнал', 'success');
+    return true;
+}
+
+// Удаление отдельной записи из журнала
+async function deleteLogEntry(id) {
+    if (confirm('Удалить эту запись из журнала?')) {
+        actionLog = actionLog.filter(log => log.id !== id);
+        localStorage.setItem('actionLog', JSON.stringify(actionLog));
+        renderLogTable();
+        showNotification('Запись удалена', 'success');
+    }
+}
+// ======================== УВЕДОМЛЕНИЯ (ЧАТ) ========================
+function addNotification(title, message, type = 'info') {
+    const notif = {
+        id: Date.now(),
+        title: title,
+        message: message,
+        type: type,
+        timestamp: new Date().toISOString(),
+        read: false
+    };
+    notifications.unshift(notif);
+    if (notifications.length > 100) notifications = notifications.slice(0, 100);
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    updateNotificationBadge();
+    renderNotificationsList();
+    showNotification(message, type);
+}
+
+function updateNotificationBadge() {
+    const unreadCount = notifications.filter(n => !n.read).length;
+    const badge = document.getElementById('notificationBadge');
+    if (badge) {
+        if (unreadCount > 0) {
+            badge.style.display = 'flex';
+            badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+
+function renderNotificationsList() {
+    const container = document.getElementById('notificationsList');
+    if (!container) return;
+    if (notifications.length === 0) {
+        container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">Нет уведомлений</div>';
+        return;
+    }
+    let html = '';
+    for (const notif of notifications) {
+        html += `<div class="notification-item ${notif.read ? '' : 'unread'}" onclick="markNotificationRead(${notif.id})">
+            <strong>${escapeHtml(notif.title)}</strong><br>
+            <small>${escapeHtml(notif.message)}</small><br>
+            <small style="color:#94a3b8">${new Date(notif.timestamp).toLocaleString('ru-RU')}</small>
+        </div>`;
+    }
+    container.innerHTML = html;
+}
+
+function markNotificationRead(id) {
+    const notif = notifications.find(n => n.id === id);
+    if (notif) notif.read = true;
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    updateNotificationBadge();
+    renderNotificationsList();
+}
+
+function toggleNotificationsPanel() {
+    const panel = document.getElementById('notificationsPanel');
+    if (panel) panel.classList.toggle('active');
+}
+
+// ======================== ТЁМНАЯ ТЕМА ========================
+function toggleTheme() {
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+    localStorage.setItem('darkTheme', isDark);
+    const themeIcon = document.querySelector('.theme-toggle i');
+    if (themeIcon) {
+        themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    }
+}
+
+function initTheme() {
+    const isDark = localStorage.getItem('darkTheme') === 'true';
+    if (isDark) {
+        document.body.classList.add('dark-theme');
+        const themeIcon = document.querySelector('.theme-toggle i');
+        if (themeIcon) themeIcon.className = 'fas fa-sun';
+    }
+}
+
+// ======================== АВТОМАТИЧЕСКИЙ ВЫХОД ========================
+function resetSessionTimer() {
+    sessionTimeLeft = 30 * 60;
+    updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(sessionTimeLeft / 60);
+    const seconds = sessionTimeLeft % 60;
+    const timerEl = document.getElementById('sessionTimer');
+    if (timerEl) timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function startSessionTimer() {
+    if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+    sessionTimerInterval = setInterval(() => {
+        if (sessionTimeLeft <= 0) {
+            clearInterval(sessionTimerInterval);
+            showNotification('Сессия истекла. Вы будете перенаправлены на страницу входа.', 'warning');
+            setTimeout(() => logout(), 2000);
+        } else {
+            sessionTimeLeft--;
+            updateTimerDisplay();
+        }
+    }, 1000);
+}
+
+function resetActivityTimer() {
+    resetSessionTimer();
+}
+
+// Сбрасываем таймер при активности пользователя
+document.addEventListener('mousemove', resetActivityTimer);
+document.addEventListener('keypress', resetActivityTimer);
+document.addEventListener('click', resetActivityTimer);
+
+// ======================== ГЛОБАЛЬНЫЙ ПОИСК ========================
+function globalSearch() {
+    const query = document.getElementById('globalSearchInput').value.toLowerCase().trim();
+    if (!query) {
+        showNotification('Введите поисковый запрос', 'info');
+        return;
+    }
+    const results = [];
+    for (const [tableName, items] of Object.entries(allDataCache)) {
+        if (!items || !items.length) continue;
+        for (const item of items) {
+            if (JSON.stringify(item).toLowerCase().includes(query)) {
+                results.push({ table: tableName, item: item });
+            }
+        }
+    }
+    if (results.length === 0) {
+        showNotification('Ничего не найдено', 'info');
+        return;
+    }
+    // Показываем результаты в модальном окне
+    let resultHtml = `<h3>Результаты поиска: ${results.length} записей</h3><div class="table-wrapper"><table class="uniform-table"><thead><tr><th>Таблица</th><th>ID</th><th>Данные</th></tr></thead><tbody>`;
+    for (const res of results.slice(0, 50)) {
+        resultHtml += `<tr><td>${escapeHtml(res.table)}</td><td>${res.item.id || '—'}</td><td>${escapeHtml(JSON.stringify(res.item).substring(0, 100))}</td></tr>`;
+    }
+    resultHtml += '</tbody></table></div>';
+    document.getElementById('modalTitle').innerText = 'Глобальный поиск';
+    document.getElementById('modalForm').innerHTML = resultHtml;
+    document.getElementById('modal').style.display = 'flex';
+}
+
+// ======================== СВОДНЫЙ ОТЧЁТ ЗА ПЕРИОД ========================
+function renderReportsTab() {
+    const container = document.getElementById('tab-reports');
+    if (!container) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    container.innerHTML = `
+        <div class="section-header"><h3><i class="fas fa-chart-line"></i> Сводный отчёт за период</h3></div>
+        <div class="filter-group">
+            <label>Дата начала:</label>
+            <input type="date" id="reportStartDate" value="${monthAgo}" class="filter-select">
+            <label>Дата окончания:</label>
+            <input type="date" id="reportEndDate" value="${today}" class="filter-select">
+            <button class="btn-add" onclick="generateSummaryReport()"><i class="fas fa-chart-bar"></i> Сформировать отчёт</button>
+            <button class="btn-export" onclick="exportReportToPDF()"><i class="fas fa-file-pdf"></i> Экспорт PDF</button>
+        </div>
+        <div id="summaryReportContent">
+            <div class="loading">Выберите период и нажмите "Сформировать отчёт"</div>
+        </div>
+    `;
+}
+
+async function generateSummaryReport() {
+    const startDate = document.getElementById('reportStartDate')?.value;
+    const endDate = document.getElementById('reportEndDate')?.value;
+    if (!startDate || !endDate) {
+        showNotification('Выберите даты', 'error');
+        return;
+    }
+    await loadAllData();
+    const content = document.getElementById('summaryReportContent');
+    if (!content) return;
+    
+    // Считаем статистику за период
+    const scheduleItems = allDataCache.schedule?.filter(s => s.date && s.date >= startDate && s.date <= endDate) || [];
+    const contestParticipations = allDataCache.contestParticipations?.filter(p => p.date && p.date >= startDate && p.date <= endDate) || [];
+    const eventConductings = allDataCache.eventConductings?.filter(e => e.date && e.date >= startDate && e.date <= endDate) || [];
+    const courseCompletions = allDataCache.courseCompletions?.filter(c => c.end_date && c.end_date >= startDate && c.end_date <= endDate) || [];
+    const publications = allDataCache.publications?.filter(p => p.publication_year && p.publication_year >= parseInt(startDate.slice(0,4)) && p.publication_year <= parseInt(endDate.slice(0,4))) || [];
+    
+    const teachers = allDataCache.employees?.filter(e => e.position && e.position.includes('Педагог')) || [];
+    let totalStudents = 0;
+    for (const teacher of teachers) {
+        const teacherGroups = allDataCache.groups?.filter(g => allDataCache.schedule?.some(s => s.employee_id === teacher.id && s.group_id === g.id)) || [];
+        for (const g of teacherGroups) {
+            totalStudents += allDataCache.groupEnrollments?.filter(e => e.group_id === g.id && (!e.end_date || e.end_date >= startDate)).length || 0;
+        }
+    }
+    
+    content.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px">
+            <div class="stat-card"><div class="stat-value">${scheduleItems.length}</div><div class="stat-label">Проведено занятий</div></div>
+            <div class="stat-card"><div class="stat-value">${contestParticipations.length}</div><div class="stat-label">Участий в конкурсах</div></div>
+            <div class="stat-card"><div class="stat-value">${eventConductings.length}</div><div class="stat-label">Мероприятий проведено</div></div>
+            <div class="stat-card"><div class="stat-value">${courseCompletions.length}</div><div class="stat-label">Курсов ПК пройдено</div></div>
+            <div class="stat-card"><div class="stat-value">${publications.length}</div><div class="stat-label">Публикаций</div></div>
+            <div class="stat-card"><div class="stat-value">${teachers.length}</div><div class="stat-label">Педагогов</div></div>
+            <div class="stat-card"><div class="stat-value">${totalStudents}</div><div class="stat-label">Учеников</div></div>
+        </div>
+        <div class="table-wrapper">
+            <table class="uniform-table"><thead><tr><th>Показатель</th><th>Значение</th><th>Динамика</th></tr></thead>
+            <tbody>
+                <tr><td>Всего конкурсов</td><td>${allDataCache.contests?.length || 0}</td><td>${contestParticipations.length > 0 ? '📈 Активность есть' : '📉 Нет активности'}</td></tr>
+                <tr><td>Всего групп</td><td>${allDataCache.groups?.length || 0}</td><td><td></tr>
+                <tr><td>Учебных программ</td><td>${allDataCache.educationalPrograms?.length || 0}</td><td><td></tr>
+                <tr><td>Методических разработок</td><td>${allDataCache.methodDevelopments?.length || 0}</td><td><td></tr>
+            </tbody></table>
+        </div>
+    `;
+}
+
+// ======================== ОТЧЁТ ПО УСПЕВАЕМОСТИ ========================
+function renderPerformanceTab() {
+    const container = document.getElementById('tab-performance');
+    if (!container) return;
+    container.innerHTML = `
+        <div class="section-header"><h3><i class="fas fa-chart-line"></i> Отчёт по успеваемости учеников</h3></div>
+        <div class="filter-group">
+            <label>Ученик:</label>
+            <select id="performanceStudentId" class="filter-select"><option value="">— Выберите ученика —</option></select>
+            <button class="btn-add" onclick="generatePerformanceReport()"><i class="fas fa-chart-bar"></i> Показать успеваемость</button>
+        </div>
+        <div id="performanceReportContent">
+            <div class="loading">Выберите ученика и нажмите "Показать успеваемость"</div>
+        </div>
+    `;
+    // Заполняем список учеников
+    setTimeout(() => {
+        const select = document.getElementById('performanceStudentId');
+        if (select && allDataCache.students) {
+            select.innerHTML = '<option value="">— Выберите ученика —</option>' + 
+                allDataCache.students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)}</option>`).join('');
+        }
+    }, 100);
+}
+
+async function generatePerformanceReport() {
+    const studentId = document.getElementById('performanceStudentId')?.value;
+    if (!studentId) {
+        showNotification('Выберите ученика', 'error');
+        return;
+    }
+    await loadAllData();
+    const student = allDataCache.students?.find(s => s.id == studentId);
+    if (!student) return;
+    
+    const participations = allDataCache.contestParticipations?.filter(p => p.participant_type === 'student' && p.student_id == studentId) || [];
+    const enrollment = allDataCache.groupEnrollments?.find(e => e.student_id == studentId && !e.end_date);
+    const group = enrollment ? allDataCache.groups?.find(g => g.id === enrollment.group_id) : null;
+    const schedule = allDataCache.schedule?.filter(s => s.group_id === enrollment?.group_id) || [];
+    
+    const typeLabels = { diploma:'🏅 Диплом', certificate:'📜 Сертификат', gratitude:'🙏 Благодарность', publication:'📚 Публикация', other:'✨ Другое' };
+    
+    const content = document.getElementById('performanceReportContent');
+    content.innerHTML = `
+        <div class="student-header"><h3>${escapeHtml(student.full_name)}</h3><p>Группа: ${group ? escapeHtml(group.name) : '—'}</p></div>
+        <div class="table-wrapper">
+            <table class="uniform-table"><thead><tr><th>Направление</th><th>Результат</th><th>Награда</th><th>Наставник</th><th>Тип</th></tr></thead>
+            <tbody>
+                ${participations.length === 0 ? '<tr><td colspan="5">Нет участий в конкурсах</td></tr>' : 
+                    participations.map(p => {
+                        const contest = allDataCache.contests?.find(c => c.id === p.contest_id);
+                        const mentor = allDataCache.employees?.find(e => e.id === p.mentor_id);
+                        return `<tr><td>${contest ? escapeHtml(contest.name) : '—'}</td><td>${escapeHtml(p.result || '—')}</td><td>${escapeHtml(p.award || '—')}</td><td>${mentor ? escapeHtml(mentor.full_name) : '—'}</td><td>${typeLabels[p.type] || '—'}</td></tr>`;
+                    }).join('')
+                }
+            </tbody></table>
+        </div>
+        <div class="section-header"><h4><i class="fas fa-calendar-alt"></i> Расписание занятий</h4></div>
+        <div class="table-wrapper"><table class="uniform-table"><thead><tr><th>День</th><th>Время</th><th>Тема</th><th>Преподаватель</th></tr></thead>
+        <tbody>${schedule.length === 0 ? '<tr><td colspan="4">Нет расписания</td></tr>' :
+            schedule.map(s => {
+                const teacher = allDataCache.employees?.find(e => e.id === s.employee_id);
+                return `<tr><td>${escapeHtml(s.weekday || '—')}</td><td>${s.start_time || '—'} — ${s.end_time || '—'}</td><td>${escapeHtml(s.topic || '—')}</td><td>${teacher ? escapeHtml(teacher.full_name) : '—'}</td></tr>`;
+            }).join('')
+        }</tbody></table></div>
+        <div class="stat-card" style="margin-top:20px"><div class="stat-value">${participations.filter(p => p.result && p.result.includes('Диплом')).length}</div><div class="stat-label">Дипломов</div></div>
+    `;
+}
+
+// ======================== КАЛЕНДАРЬ МЕРОПРИЯТИЙ ========================
+async function renderCalendarTab() {
+    const container = document.getElementById('tab-calendar');
+    if (!container) return;
+    await loadAllData();
+    const events = [];
+    // Добавляем мероприятия из event_conductings
+    for (const cond of (allDataCache.eventConductings || [])) {
+        const event = allDataCache.events?.find(e => e.id === cond.event_id);
+        if (cond.date) {
+            events.push({
+                id: cond.id,
+                title: event ? event.name : 'Мероприятие',
+                start: cond.date,
+                description: cond.location || '',
+                color: '#3b82f6'
+            });
+        }
+    }
+    // Добавляем конкурсы
+    for (const contest of (allDataCache.contests || [])) {
+        if (contest.date) {
+            events.push({
+                id: `contest_${contest.id}`,
+                title: `🏆 ${contest.name}`,
+                start: contest.date,
+                description: contest.status,
+                color: contest.status === 'finished' ? '#10b981' : '#f59e0b'
+            });
+        }
+    }
+    container.innerHTML = `
+        <div class="section-header"><h3><i class="fas fa-calendar-alt"></i> Календарь мероприятий и конкурсов</h3></div>
+        <div class="calendar-container" id="calendar"></div>
+        <div id="calendarEventDetails" style="margin-top:20px"></div>
+    `;
+    // Инициализируем FullCalendar
+    setTimeout(() => {
+        const calendarEl = document.getElementById('calendar');
+        if (calendarEl && window.FullCalendar) {
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ru',
+                events: events,
+                eventClick: function(info) {
+                    const detailsDiv = document.getElementById('calendarEventDetails');
+                    if (detailsDiv) {
+                        detailsDiv.innerHTML = `
+                            <div class="stat-card">
+                                <h4>${escapeHtml(info.event.title)}</h4>
+                                <p><i class="fas fa-calendar"></i> ${info.event.startStr}</p>
+                                <p><i class="fas fa-map-marker-alt"></i> ${info.event.extendedProps.description || '—'}</p>
+                                <button class="btn-sm" onclick="location.href='events.html'">Подробнее</button>
+                            </div>
+                        `;
+                    }
+                },
+                headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' }
+            });
+            calendar.render();
+        }
+    }, 100);
+}
+
+// ======================== ЭКСПОРТ ВСЕХ ОТЧЁТОВ ========================
+function exportAllReports() {
+    const startDate = document.getElementById('reportStartDate')?.value;
+    const endDate = document.getElementById('reportEndDate')?.value;
+    let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Полный отчёт IT-Куб</title><style>body{font-family:Arial;margin:40px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px}th{background:#1e3c72;color:white}</style></head><body>
+    <h1>Полный отчёт IT-Куб</h1>
+    <p>Дата формирования: ${new Date().toLocaleString('ru-RU')}</p>
+    <p>Период: ${startDate || 'все время'} — ${endDate || 'все время'}</p>
+    <h2>Статистика</h2>
+    <table><tr><th>Показатель</th><th>Значение</th></tr>
+    <tr><td>Сотрудников</td><td>${allDataCache.employees?.length || 0}</td></tr>
+    <tr><td>Учеников</td><td>${allDataCache.students?.length || 0}</td></tr>
+    <tr><td>Групп</td><td>${allDataCache.groups?.length || 0}</td></tr>
+    <tr><td>Конкурсов</td><td>${allDataCache.contests?.length || 0}</td></tr>
+    <tr><td>Мероприятий</td><td>${allDataCache.events?.length || 0}</td></tr>
+    <tr><td>Публикаций</td><td>${allDataCache.publications?.length || 0}</td></tr>
+    </table>
+    <h2>Сотрудники</h2><table><tr><th>ФИО</th><th>Должность</th></tr>${(allDataCache.employees || []).map(e => `<tr><td>${escapeHtml(e.full_name)}</td><td>${escapeHtml(e.position)}</td></tr>`).join('')}</table>
+    <div class="footer"><p>© 2025 IT-Куб</p></div>
+    </body></html>`;
+    const blob = new Blob([html], { type: 'application/msword' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `itcube_full_report_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.doc`;
+    link.click();
+    showNotification('Полный отчёт выгружен');
+}
+
+// ======================== ЗАГРУЗКА ВСЕХ ДАННЫХ ========================
+async function loadAllData() {
+    const actions = {
+        directions: 'getDirections', employees: 'getEmployees', students: 'getStudents', groups: 'getGroups',
+        schedule: 'getSchedule', contests: 'getContests', contestParticipations: 'getContestParticipations',
+        contestDocuments: 'getContestDocuments', jury: 'getJury', events: 'getEvents', eventConductings: 'getEventConductings',
+        eventRegistrations: 'getEventRegistrations', publications: 'getPublications', advancedTrainingCourses: 'getAdvancedTrainingCourses',
+        courseCompletions: 'getCourseCompletions', teacherAchievements: 'getTeacherAchievements', educationalPrograms: 'getEducationalPrograms',
+        classrooms: 'getClassrooms', qualificationPlan: 'getQualificationPlan', methodWorkLog: 'getMethodWorkLog',
+        methodDevelopments: 'getMethodDevelopments', methodPlans: 'getMethodPlans', groupEnrollments: 'getGroupEnrollments'
+    };
+    for (const [key, act] of Object.entries(actions)) {
+        const data = await apiCall(act);
+        allDataCache[key] = data || [];
+    }
+    updateStats();
+    return allDataCache;
+}
+
+async function updateStats() {
+    document.getElementById('statDirections').innerText = allDataCache.directions?.length || 0;
+    document.getElementById('statEmployees').innerText = allDataCache.employees?.length || 0;
+    document.getElementById('statStudents').innerText = allDataCache.students?.length || 0;
+    document.getElementById('statContests').innerText = allDataCache.contests?.length || 0;
+    document.getElementById('statEvents').innerText = allDataCache.events?.length || 0;
+    document.getElementById('statCourses').innerText = allDataCache.advancedTrainingCourses?.length || 0;
+    // Обновляем графики
+    updateCharts();
+}
+
+// ======================== ГРАФИКИ НА ДАШБОРДЕ ========================
+function updateCharts() {
+    const teachers = allDataCache.employees?.filter(e => e.position && e.position.includes('Педагог')) || [];
+    const teacherNames = teachers.map(t => t.full_name.split(' ')[0]);
+    const lessonCounts = teachers.map(t => (allDataCache.schedule?.filter(s => s.employee_id === t.id).length || 0) * 1.5);
+    const contestStats = [
+        (allDataCache.contests?.filter(c => c.status === 'finished').length || 0),
+        (allDataCache.contests?.filter(c => c.status === 'planned').length || 0)
+    ];
+    
+    if (charts.teachersChart) charts.teachersChart.destroy();
+    if (charts.contestsChart) charts.contestsChart.destroy();
+    
+    const teachersCtx = document.getElementById('teachersChart')?.getContext('2d');
+    const contestsCtx = document.getElementById('contestsChart')?.getContext('2d');
+    
+    if (teachersCtx) {
+        charts.teachersChart = new Chart(teachersCtx, {
+            type: 'bar', data: { labels: teacherNames, datasets: [{ label: 'Часов в неделю', data: lessonCounts, backgroundColor: '#667eea' }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    }
+    if (contestsCtx) {
+        charts.contestsChart = new Chart(contestsCtx, {
+            type: 'pie', data: { labels: ['Завершённые', 'Планируемые'], datasets: [{ data: contestStats, backgroundColor: ['#10b981', '#f59e0b'] }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    }
+}
+
+// ======================== ВЫХОД ========================
+function logout() {
+    if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+    localStorage.removeItem('currentUser');
+    window.location.href = 'login.html';
+}
+
+// ======================== ИНИЦИАЛИЗАЦИЯ ========================
+function init() {
+    initTheme();
+    startSessionTimer();
+    resetSessionTimer();
+    document.getElementById('globalSearchInput')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') globalSearch(); });
+    createTabs();
+    renderAllTabs();
+    renderReportsTab();
+    renderPerformanceTab();
+    renderCalendarTab();
+    renderLogTable();
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileBtn && mobileMenu) mobileBtn.addEventListener('click', () => { mobileMenu.style.display = mobileMenu.style.display === 'flex' ? 'none' : 'flex'; });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+window.toggleTheme = toggleTheme;
+window.globalSearch = globalSearch;
+window.toggleNotificationsPanel = toggleNotificationsPanel;
+window.generateSummaryReport = generateSummaryReport;
+window.generatePerformanceReport = generatePerformanceReport;
+window.exportAllReports = exportAllReports;
+window.logout = logout;
+window.apiCall = apiCall;
+window.showNotification = showNotification;
+window.escapeHtml = escapeHtml;
+window.allDataCache = allDataCache;
+// ======================== ЧАСТЬ 3: РЕНДЕР ВСЕХ ТАБЛИЦ И CRUD ФОРМЫ ========================
+
+// ======================== ФУНКЦИИ РЕНДЕРА СТРОК ТАБЛИЦ ========================
+function renderDirectionsRow(item) {
+    const isFav = favoriteItems[`direction_${item.id}`] ? 'active' : '';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('direction',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${escapeHtml(item.description||'—')}</td>
+        <td><i class="fas ${escapeHtml(item.icon||'fa-code')}"></i></td>
+        <td>${item.sort_order||0}</td>
+        <td><span class="status-badge ${item.status==='active'?'status-active':'status-inactive'}">${item.status==='active'?'Активный':'Неактивный'}</span></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('direction',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('direction',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderEmployeesRow(item) {
+    const isFav = favoriteItems[`employee_${item.id}`] ? 'active' : '';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('employee',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.full_name)}</strong></td>
+        <td>${escapeHtml(item.position||'—')}</td>
+        <td>${item.birth_year||'—'}</td>
+        <td>${item.start_date||'—'}</td>
+        <td>${item.end_date||'—'}</td>
+        <td><span class="status-badge ${!item.end_date?'status-active':'status-inactive'}">${!item.end_date?'Работает':'Уволен'}</span></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('employee',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('employee',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderStudentsRow(item) {
+    const isFav = favoriteItems[`student_${item.id}`] ? 'active' : '';
+    let groupName = '—';
+    const enr = allDataCache.groupEnrollments?.find(e => e.student_id === item.id && !e.end_date);
+    if (enr) { const g = allDataCache.groups?.find(gr => gr.id === enr.group_id); if(g) groupName = g.name; }
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('student',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.full_name)}</strong></td>
+        <td>${item.birth_date||'—'}</td>
+        <td>${escapeHtml(item.school||'—')}</td>
+        <td>${escapeHtml(item.phone||'—')}</td>
+        <td>${item.snils||'—'}</td>
+        <td>${escapeHtml(item.login || '—')}</td>
+        <td>${escapeHtml(item.parent_name||'—')}</td>
+        <td>${escapeHtml(groupName)}</td>
+        <td class="action-buttons">
+            <button class="btn-edit" onclick="openModal('student',${item.id})" title="Редактировать"><i class="fas fa-edit"></i> Ред.</button>
+            <button class="btn-delete" onclick="deleteItem('student',${item.id})" title="Удалить"><i class="fas fa-trash"></i> Уд.</button>
+            <button class="btn-edit" onclick="resetStudentPassword(${item.id})" title="Сбросить пароль"><i class="fas fa-key"></i></button>
+        </td>
+    </tr>`;
+}
+function renderGroupsRow(item) {
+    const isFav = favoriteItems[`group_${item.id}`] ? 'active' : '';
+    const dir = allDataCache.directions?.find(d => d.id === item.direction_id);
+    const sched = allDataCache.schedule?.find(s => s.group_id === item.id);
+    const teacher = sched ? allDataCache.employees?.find(e => e.id === sched.employee_id) : null;
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('group',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${dir ? escapeHtml(dir.name) : '—'}</td>
+        <td>${item.enrollment_year||'—'}</td>
+        <td>${teacher ? escapeHtml(teacher.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('group',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('group',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderScheduleRow(item) {
+    const isFav = favoriteItems[`schedule_${item.id}`] ? 'active' : '';
+    const grp = allDataCache.groups?.find(g => g.id === item.group_id);
+    const teacher = allDataCache.employees?.find(e => e.id === item.employee_id);
+    const cls = allDataCache.classrooms?.find(c => c.id === item.classroom_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('schedule',${item.id})"></i></td>
+        <td>${grp ? escapeHtml(grp.name) : '—'}</td>
+        <td>${escapeHtml(item.weekday||'—')}</td>
+        <td>${item.start_time||'—'} - ${item.end_time||'—'}</td>
+        <td>${cls ? escapeHtml(cls.number) : (item.classroom_id||'—')}</td>
+        <td>${escapeHtml(item.topic||'—')}</td>
+        <td>${teacher ? escapeHtml(teacher.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('schedule',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('schedule',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderContestsRow(item) {
+    const isFav = favoriteItems[`contest_${item.id}`] ? 'active' : '';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('contest',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td><span class="status-badge ${item.status==='finished'?'status-finished':'status-planned'}">${item.status==='finished'?'Завершён':'Планируется'}</span></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('contest',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('contest',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderContestParticipationsRow(item) {
+    const isFav = favoriteItems[`contestParticipation_${item.id}`] ? 'active' : '';
+    const contest = allDataCache.contests?.find(c => c.id === item.contest_id);
+    let participant = '—';
+    if (item.participant_type === 'student') {
+        const s = allDataCache.students?.find(st => st.id === item.student_id);
+        if (s) participant = s.full_name;
+    } else {
+        const e = allDataCache.employees?.find(em => em.id === item.employee_id);
+        if (e) participant = e.full_name;
+    }
+    const mentor = allDataCache.employees?.find(e => e.id === item.mentor_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('contestParticipation',${item.id})"></i></td>
+        <td>${contest ? escapeHtml(contest.name) : '—'}</td>
+        <td><strong>${escapeHtml(participant)}</strong></td>
+        <td>${item.participant_type==='student'?'Ученик':'Сотрудник'}</td>
+        <td>${item.date||'—'}</td>
+        <td>${escapeHtml(item.result||'—')}</td>
+        <td>${escapeHtml(item.award||'—')}</td>
+        <td>${mentor ? escapeHtml(mentor.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('contestParticipation',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('contestParticipation',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderContestDocumentsRow(item) {
+    const isFav = favoriteItems[`contestDocument_${item.id}`] ? 'active' : '';
+    const contest = allDataCache.contests?.find(c => c.id === item.contest_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('contestDocument',${item.id})"></i></td>
+        <td>${contest ? escapeHtml(contest.name) : '—'}</td>
+        <td>${escapeHtml(item.type)}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.file_url||'—')}</td>
+        <td>${item.approval_date||'—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('contestDocument',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('contestDocument',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderJuryRow(item) {
+    const isFav = favoriteItems[`jury_${item.id}`] ? 'active' : '';
+    const contest = allDataCache.contests?.find(c => c.id === item.contest_id);
+    const emp = allDataCache.employees?.find(e => e.id === item.employee_id);
+    return `</table>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('jury',${item.id})"></i></td>
+        <td>${contest ? escapeHtml(contest.name) : '—'}</td>
+        <td>${emp ? escapeHtml(emp.full_name) : '—'}</td>
+        <td>${escapeHtml(item.role)}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('jury',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('jury',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderEventsRow(item) {
+    const isFav = favoriteItems[`event_${item.id}`] ? 'active' : '';
+    const types = { prof_test:'Профпроба', master_class_school:'МК для школ', master_class_teacher:'МК для педагогов' };
+    return `</tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('event',${item.id})"></i></td>
+        <td>${types[item.type]||item.type}</td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('event',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('event',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderEventConductingsRow(item) {
+    const isFav = favoriteItems[`eventConducting_${item.id}`] ? 'active' : '';
+    const ev = allDataCache.events?.find(e => e.id === item.event_id);
+    const emp = allDataCache.employees?.find(e => e.id === item.employee_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('eventConducting',${item.id})"></i></td>
+        <td>${ev ? escapeHtml(ev.name) : '—'}</td>
+        <td>${item.date||'—'}</td>
+        <td>${escapeHtml(item.location||'—')}</td>
+        <td>${item.participants_count||0}</td>
+        <td>${emp ? escapeHtml(emp.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('eventConducting',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('eventConducting',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderEventRegistrationsRow(item) {
+    const isFav = favoriteItems[`eventRegistration_${item.id}`] ? 'active' : '';
+    const cond = allDataCache.eventConductings?.find(c => c.id === item.event_conducting_id);
+    const ev = cond ? allDataCache.events?.find(e => e.id === cond.event_id) : null;
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('eventRegistration',${item.id})"></i></td>
+        <td>${ev ? escapeHtml(ev.name) : '—'}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.phone)}</td>
+        <td>${escapeHtml(item.email||'—')}</td>
+        <td>${item.created_at||'—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('eventRegistration',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('eventRegistration',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderPublicationsRow(item) {
+    const isFav = favoriteItems[`publication_${item.id}`] ? 'active' : '';
+    const author = allDataCache.employees?.find(e => e.id === item.employee_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('publication',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td>${escapeHtml(item.content?item.content.substring(0,50)+'...':'—')}</td>
+        <td>${escapeHtml(item.journal||'—')}</td>
+        <td>${item.publication_year||'—'}</td>
+        <td>${author ? escapeHtml(author.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('publication',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('publication',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderCoursesRow(item) {
+    const isFav = favoriteItems[`course_${item.id}`] ? 'active' : '';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('course',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${escapeHtml(item.organizer||'—')}</td>
+        <td>${item.hours||'—'}</td>
+        <td>${item.is_retraining ? 'Да' : 'Нет'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('advancedTrainingCourse',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('advancedTrainingCourse',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderCourseCompletionsRow(item) {
+    const isFav = favoriteItems[`courseCompletion_${item.id}`] ? 'active' : '';
+    const emp = allDataCache.employees?.find(e => e.id === item.employee_id);
+    const course = allDataCache.advancedTrainingCourses?.find(c => c.id === item.course_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('courseCompletion',${item.id})"></i></td>
+        <td>${emp ? escapeHtml(emp.full_name) : '—'}</td>
+        <td>${course ? escapeHtml(course.name) : '—'}</td>
+        <td>${item.start_date||'—'}</td>
+        <td>${item.end_date||'—'}</td>
+        <td>${escapeHtml(item.doc_type||'—')}</td>
+        <td>${escapeHtml(item.doc_number||'—')}</td>
+        <td>${item.hours||'—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('courseCompletion',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('courseCompletion',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderTeacherAchievementsRow(item) {
+    const isFav = favoriteItems[`teacherAchievement_${item.id}`] ? 'active' : '';
+    const teacher = allDataCache.employees?.find(e => e.id === item.teacher_id);
+    const typeLabels = { diploma:'🏅 Диплом', certificate:'📜 Сертификат', gratitude:'🙏 Благодарность', publication:'📚 Публикация', other:'✨ Другое' };
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('teacherAchievement',${item.id})"></i></td>
+        <td>${teacher ? escapeHtml(teacher.full_name) : '—'}</td>
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td>${item.date||'—'}</td>
+        <td>${typeLabels[item.type]||item.type}</td>
+        <td>${escapeHtml(item.description||'—')}</td>
+        <td>${escapeHtml(item.source||'—')}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('teacherAchievement',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('teacherAchievement',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderEducationalProgramsRow(item) {
+    const isFav = favoriteItems[`educationalProgram_${item.id}`] ? 'active' : '';
+    const dir = allDataCache.directions?.find(d => d.id === item.direction_id);
+    let statusClass = 'status-draft', statusText = 'Черновик';
+    if (item.status === 'approved') { statusClass = 'status-approved'; statusText = 'Утверждена'; }
+    else if (item.status === 'pending') { statusClass = 'status-pending'; statusText = 'На утверждении'; }
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('educationalProgram',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${dir ? escapeHtml(dir.name) : '—'}</tr>
+        <td>${item.version||'1.0'}</td>
+        <td>${item.year||'—'}</td>
+        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('educationalProgram',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('educationalProgram',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderClassroomsRow(item) {
+    const isFav = favoriteItems[`classroom_${item.id}`] ? 'active' : '';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('classroom',${item.id})"></i></td>
+        <td>${escapeHtml(item.number)}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${item.capacity}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('classroom',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('classroom',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderQualificationPlanRow(item) {
+    const isFav = favoriteItems[`qualificationPlan_${item.id}`] ? 'active' : '';
+    const emp = allDataCache.employees?.find(e => e.id === item.employee_id);
+    const course = allDataCache.advancedTrainingCourses?.find(c => c.id === item.course_id);
+    const priorityMap = { high:'Высокий', medium:'Средний', low:'Низкий' };
+    const statusText = item.status === 'completed' ? 'Выполнено' : 'Запланировано';
+    const statusClass = item.status === 'completed' ? 'status-approved' : 'status-planned';
+    return `<tr>
+        <tr>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('qualificationPlan',${item.id})"></i></td>
+        <td>${emp ? escapeHtml(emp.full_name) : '—'}</td>
+        <td>${course ? escapeHtml(course.name) : '—'}</td>
+        <td>${item.planned_date||'—'}</td>
+        <td>${priorityMap[item.priority]||'—'}</td>
+        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        <td>${item.actual_date||'—'}</td>
+        <td>${item.result||'—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('qualificationPlan',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('qualificationPlan',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderMethodWorkLogRow(item) {
+    const isFav = favoriteItems[`methodWorkLog_${item.id}`] ? 'active' : '';
+    const emp = allDataCache.employees?.find(e => e.id === item.employee_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('methodWorkLog',${item.id})"></i></td>
+        <td>${emp ? escapeHtml(emp.full_name) : '—'}</td>
+        <td>${item.date}</td>
+        <td>${item.type}</td>
+        <td>${escapeHtml(item.topic)}</td>
+        <td>${escapeHtml(item.result||'—')}</td>
+        <td><span class="status-badge ${item.status==='approved'?'status-approved':'status-pending'}">${item.status==='approved'?'Утверждено':'На проверке'}</span></td>
+        <td>${escapeHtml(item.methodist_comment||'—')}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('methodWorkLog',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('methodWorkLog',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderMethodDevelopmentsRow(item) {
+    const isFav = favoriteItems[`methodDevelopment_${item.id}`] ? 'active' : '';
+    const author = allDataCache.employees?.find(e => e.id === item.author_id);
+    let statusClass = 'status-draft', statusText = 'Черновик';
+    if (item.status === 'approved') { statusClass = 'status-approved'; statusText = 'Утверждено'; }
+    else if (item.status === 'review') { statusClass = 'status-pending'; statusText = 'На рецензии'; }
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('methodDevelopment',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td>${item.type}</td>
+        <td>${author ? escapeHtml(author.full_name) : '—'}</td>
+        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('methodDevelopment',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('methodDevelopment',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderMethodPlansRow(item) {
+    const isFav = favoriteItems[`methodPlan_${item.id}`] ? 'active' : '';
+    const resp = allDataCache.employees?.find(e => e.id === item.responsible_id);
+    const statusClass = item.status === 'completed' ? 'status-approved' : 'status-planned';
+    const statusText = item.status === 'completed' ? 'Выполнено' : 'Запланировано';
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('methodPlan',${item.id})"></i></td>
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td>${item.date||'—'}</td>
+        <td>${escapeHtml(item.type||'—')}</td>
+        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        <td>${resp ? escapeHtml(resp.full_name) : '—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('methodPlan',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('methodPlan',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+function renderGroupEnrollmentsRow(item) {
+    const isFav = favoriteItems[`groupEnrollment_${item.id}`] ? 'active' : '';
+    const grp = allDataCache.groups?.find(g => g.id === item.group_id);
+    const stu = allDataCache.students?.find(s => s.id === item.student_id);
+    return `<tr>
+        <td>${item.id} <i class="fas fa-star favorite-star ${isFav}" onclick="toggleFavorite('groupEnrollment',${item.id})"></i></td>
+        <td>${grp ? escapeHtml(grp.name) : '—'}</td>
+        <td>${stu ? escapeHtml(stu.full_name) : '—'}</td>
+        <td>${item.start_date||'—'}</td>
+        <td>${item.end_date||'—'}</td>
+        <td class="action-buttons"><button class="btn-edit" onclick="openModal('groupEnrollment',${item.id})"><i class="fas fa-edit"></i> Ред.</button><button class="btn-delete" onclick="deleteItem('groupEnrollment',${item.id})"><i class="fas fa-trash"></i> Уд.</button></td>
+    </tr>`;
+}
+
+// ======================== ИЗБРАННЫЕ ЗАПИСИ ========================
+function toggleFavorite(type, id) {
+    const key = `${type}_${id}`;
+    if (favoriteItems[key]) {
+        delete favoriteItems[key];
+    } else {
+        favoriteItems[key] = true;
+    }
+    localStorage.setItem('favoriteItems', JSON.stringify(favoriteItems));
+    renderAllTabs(); // Перерисовываем таблицы
+    showNotification(favoriteItems[key] ? 'Добавлено в избранное' : 'Удалено из избранного', 'success');
+}
+
+// ======================== ФУНКЦИИ ПАГИНАЦИИ И ФИЛЬТРАЦИИ ========================
+function renderPaginatedTable(tableId, items, renderRowFn, rowsPerPage = 20) {
+    const tbody = document.getElementById(`${tableId}Body`);
+    if (!tbody) return;
+    if (!tableState[tableId]) tableState[tableId] = { currentPage: 1, rowsPerPage: rowsPerPage, searchQuery: '', statusFilter: 'all', dateStart: '', dateEnd: '' };
+    const state = tableState[tableId];
+    let filtered = [...items];
+    if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        filtered = filtered.filter(item => JSON.stringify(item).toLowerCase().includes(q));
+    }
+    if (state.statusFilter && state.statusFilter !== 'all') {
+        filtered = filtered.filter(item => item.status === state.statusFilter);
+    }
+    // Фильтр по дате
+    if (state.dateStart && state.dateEnd) {
+        filtered = filtered.filter(item => {
+            const itemDate = item.date || item.created_at || item.planned_date || item.start_date || item.publication_year;
+            if (!itemDate) return true;
+            return itemDate >= state.dateStart && itemDate <= state.dateEnd;
+        });
+    }
+    // Сортировка
+    if (currentSortColumn[tableId]) {
+        const sortCol = currentSortColumn[tableId];
+        const sortOrder = currentSortOrder[tableId] === 'asc' ? 1 : -1;
+        filtered.sort((a, b) => {
+            let aVal = a[sortCol] || '';
+            let bVal = b[sortCol] || '';
+            if (typeof aVal === 'string') aVal = aVal.toLowerCase();
+            if (typeof bVal === 'string') bVal = bVal.toLowerCase();
+            return aVal > bVal ? sortOrder : aVal < bVal ? -sortOrder : 0;
+        });
+    }
+    const totalPages = Math.ceil(filtered.length / state.rowsPerPage) || 1;
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    const start = (state.currentPage - 1) * state.rowsPerPage;
+    const paginatedItems = filtered.slice(start, start + state.rowsPerPage);
+    tbody.innerHTML = paginatedItems.length === 0 ? '</table><td colspan="20" class="loading">Нет данных, соответствующих фильтрам.</td></table>' : paginatedItems.map(item => renderRowFn(item)).join('');
+    let paginationDiv = document.getElementById(`pagination-${tableId}`);
+    if (!paginationDiv) {
+        paginationDiv = document.createElement('div');
+        paginationDiv.id = `pagination-${tableId}`;
+        paginationDiv.className = 'pagination';
+        const wrapper = document.getElementById(`${tableId}List`).closest('.table-wrapper');
+        if (wrapper) wrapper.parentNode.insertBefore(paginationDiv, wrapper.nextSibling);
+    }
+    paginationDiv.innerHTML = `<button onclick="changePage('${tableId}', -1)" ${state.currentPage===1?'disabled':''}><i class="fas fa-chevron-left"></i> Назад</button>
+        <span>Страница ${state.currentPage} из ${totalPages}</span>
+        <button onclick="changePage('${tableId}', 1)" ${state.currentPage===totalPages?'disabled':''}>Вперед <i class="fas fa-chevron-right"></i></button>
+        <select onchange="setRowsPerPage('${tableId}', this.value)">
+            <option value="10" ${state.rowsPerPage==10?'selected':''}>10 строк</option>
+            <option value="20" ${state.rowsPerPage==20?'selected':''}>20 строк</option>
+            <option value="50" ${state.rowsPerPage==50?'selected':''}>50 строк</option>
+            <option value="100" ${state.rowsPerPage==100?'selected':''}>100 строк</option>
+        </select>`;
+}
+
+function changePage(tableId, delta) {
+    if (!tableState[tableId]) return;
+    const newPage = tableState[tableId].currentPage + delta;
+    if (newPage < 1) return;
+    tableState[tableId].currentPage = newPage;
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function setRowsPerPage(tableId, rows) {
+    if (!tableState[tableId]) return;
+    tableState[tableId].rowsPerPage = parseInt(rows);
+    tableState[tableId].currentPage = 1;
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function filterTable(tableId, query) {
+    if (!tableState[tableId]) return;
+    tableState[tableId].searchQuery = query;
+    tableState[tableId].currentPage = 1;
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function filterByStatus(tableId, status) {
+    if (!tableState[tableId]) return;
+    tableState[tableId].statusFilter = status;
+    tableState[tableId].currentPage = 1;
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function filterByDateRange(tableId, startDate, endDate) {
+    if (!tableState[tableId]) return;
+    tableState[tableId].dateStart = startDate;
+    tableState[tableId].dateEnd = endDate;
+    tableState[tableId].currentPage = 1;
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function sortTable(tableId, column) {
+    if (currentSortColumn[tableId] === column) {
+        currentSortOrder[tableId] = currentSortOrder[tableId] === 'asc' ? 'desc' : 'asc';
+    } else {
+        currentSortColumn[tableId] = column;
+        currentSortOrder[tableId] = 'asc';
+    }
+    const cfg = window.tableConfigs?.[tableId];
+    if (cfg) renderPaginatedTable(tableId, allDataCache[cfg.dataKey]||[], cfg.renderFn, tableState[tableId].rowsPerPage);
+}
+
+function printTable(tableId, title) {
+    const table = document.getElementById(`${tableId}List`);
+    if (!table) { showNotification('Таблица не найдена', 'error'); return; }
+    const printWindow = window.open('', '_blank');
+    const styles = document.querySelector('style').innerHTML;
+    printWindow.document.write(`<html><head><title>${title}</title><style>${styles} body{padding:20px;} .btn-export,.btn-add,.btn-print,.search-box,.filter-group,.pagination,.action-buttons{display:none;}</style></head><body><h2>${title}</h2>${table.outerHTML}</body></html>`);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function exportTableToCSV(tableId, filename) {
+    const table = document.getElementById(tableId);
+    if (!table) { showNotification('Таблица не найдена', 'error'); return; }
+    let csv = '';
+    const rows = table.querySelectorAll('tr');
+    rows.forEach(row => {
+        const rowData = [];
+        const cells = row.querySelectorAll('th, td');
+        cells.forEach(cell => {
+            let text = cell.innerText.replace(/"/g, '""');
+            if (text.includes(',') || text.includes('"') || text.includes('\n')) text = `"${text}"`;
+            rowData.push(text);
+        });
+        csv += rowData.join(',') + '\n';
+    });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
+    link.click();
+    showNotification(`Экспорт ${filename} завершён`);
+}
+// ======================== ЧАСТЬ 4: РЕНДЕР ВСЕХ ТАБЛИЦ И МОДАЛЬНЫЕ ФОРМЫ ========================
+
+// ======================== СОЗДАНИЕ ВКЛАДОК ========================
+function createTabs() {
+    const tabs = [
+    'directions', 'employees', 'students', 'groups', 'schedule', 'contests',
+    'contestParticipations', 'contestDocuments', 'jury', 'events', 'eventConductings',
+    'eventRegistrations', 'publications', 'courses', 'courseCompletions', 'teacherAchievements',
+    'educationalPrograms', 'classrooms', 'qualificationPlan', 'methodWorkLog', 'methodDevelopments',
+    'methodPlans', 'groupEnrollments', 'reports', 'performance', 'calendar', 'log', 'resetRequests'
+];
+    const names = {
+    directions:'📁 Направления',
+    employees:'👥 Сотрудники',
+    students:'🎓 Ученики',
+    groups:'👥 Группы',
+    schedule:'📅 Расписание',
+    contests:'🏆 Конкурсы',
+    contestParticipations:'🏅 Участие в конкурсах',
+    contestDocuments:'📄 Документы конкурсов',
+    jury:'⚖️ Жюри',
+    events:'🎪 Мероприятия',
+    eventConductings:'📋 Проведения',
+    eventRegistrations:'📝 Записи на мероприятия',
+    publications:'📄 Публикации',
+    courses:'📚 Курсы ПК',
+    courseCompletions:'✅ Прохождение курсов',
+    teacherAchievements:'🏅 Достижения педагогов',
+    educationalPrograms:'📖 Учебные программы',
+    classrooms:'🏫 Аудитории',
+    qualificationPlan:'📅 План ПК',
+    methodWorkLog:'📋 Журнал работы',
+    methodDevelopments:'📁 Метод. разработки',
+    methodPlans:'📅 План методиста',
+    groupEnrollments:'📝 Запись в группы',
+    reports:'📊 Отчёты',
+    performance:'📈 Успеваемость',
+    calendar:'📅 Календарь',
+    log:'📝 Журнал',
+    resetRequests:'🔐 Восстановление паролей'
+
+    };
+
+    const container = document.getElementById('adminTabs');
+    container.innerHTML = tabs.map((id, idx) => `<button class="admin-tab ${idx===0?'active':''}" data-tab="${id}">${names[id]}</button>`).join('');
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const targetTab = document.getElementById(`tab-${target}`);
+            if (targetTab) targetTab.classList.add('active');
+            // Обновляем специфичные вкладки
+            if (target === 'log') renderLogTable();
+            if (target === 'calendar') renderCalendarTab();
+            if (target === 'performance') renderPerformanceTab();
+            if (target === 'reports') renderReportsTab();
+	    if (target === 'resetRequests') renderResetRequestsTab();
+        });
+    });
+}
+
+// ======================== РЕНДЕР ВСЕХ ТАБЛИЦ ========================
+async function renderAllTabs() {
+    await loadAllData();
+    const tables = [
+        { id:'directions', title:'Направление', cols:['ID ☆','Название','Описание','Иконка','Порядок','Статус','Действия'], dataKey:'directions', render:renderDirectionsRow, addType:'direction', hasStatus:true, sortable:['name','sort_order','status'] },
+        { id:'employees', title:'Сотрудник', cols:['ID ☆','ФИО','Должность','Год рождения','Дата приёма','Дата увольнения','Статус','Действия'], dataKey:'employees', render:renderEmployeesRow, addType:'employee', hasStatus:false, sortable:['full_name','position','birth_year','start_date'] },
+       { id:'students', title:'Ученик', cols:['ID','ФИО','Дата рождения','Школа','Телефон','СНИЛС','Логин','Родитель','Группа','Действия'], dataKey:'students', render:renderStudentsRow, addType:'student', hasStatus:false, sortable:['full_name','birth_date','school'] },
+        { id:'groups', title:'Группа', cols:['ID ☆','Название','Направление','Год набора','Педагог','Действия'], dataKey:'groups', render:renderGroupsRow, addType:'group', hasStatus:false, sortable:['name','enrollment_year'] },
+        { id:'schedule', title:'Занятие', cols:['ID ☆','Группа','День','Время','Кабинет','Тема','Преподаватель','Действия'], dataKey:'schedule', render:renderScheduleRow, addType:'schedule', hasStatus:false, sortable:['weekday','start_time','group_id'] },
+        { id:'contests', title:'Конкурс', cols:['ID ☆','Название','Статус','Действия'], dataKey:'contests', render:renderContestsRow, addType:'contest', hasStatus:true, sortable:['name','status'] },
+        { id:'contestParticipations', title:'Участие в конкурсах', cols:['ID ☆','Конкурс','Участник','Тип','Дата','Результат','Награда','Наставник','Действия'], dataKey:'contestParticipations', render:renderContestParticipationsRow, addType:'contestParticipation', hasStatus:false, sortable:['date','result'] },
+        { id:'contestDocuments', title:'Документ конкурса', cols:['ID ☆','Конкурс','Тип','Название','Файл','Дата утверждения','Действия'], dataKey:'contestDocuments', render:renderContestDocumentsRow, addType:'contestDocument', hasStatus:false, sortable:['name','approval_date'] },
+        { id:'jury', title:'Жюри', cols:['ID ☆','Конкурс','Сотрудник','Роль','Действия'], dataKey:'jury', render:renderJuryRow, addType:'jury', hasStatus:false, sortable:['role'] },
+        { id:'events', title:'Мероприятие', cols:['ID ☆','Тип','Название','Действия'], dataKey:'events', render:renderEventsRow, addType:'event', hasStatus:false, sortable:['name','type'] },
+        { id:'eventConductings', title:'Проведение мероприятия', cols:['ID ☆','Мероприятие','Дата','Место','Участников','Ведущий','Действия'], dataKey:'eventConductings', render:renderEventConductingsRow, addType:'eventConducting', hasStatus:false, sortable:['date','participants_count'] },
+        { id:'eventRegistrations', title:'Запись на мероприятие', cols:['ID ☆','Мероприятие','ФИО','Телефон','Email','Дата записи','Действия'], dataKey:'eventRegistrations', render:renderEventRegistrationsRow, addType:'eventRegistration', hasStatus:false, sortable:['created_at','name'] },
+        { id:'publications', title:'Публикация', cols:['ID ☆','Название','Содержание','Журнал','Год','Автор','Действия'], dataKey:'publications', render:renderPublicationsRow, addType:'publication', hasStatus:false, sortable:['title','publication_year'] },
+        { id:'courses', title:'Курс ПК', cols:['ID ☆','Название','Организатор','Часов','Переподготовка','Действия'], dataKey:'advancedTrainingCourses', render:renderCoursesRow, addType:'advancedTrainingCourse', hasStatus:false, sortable:['name','hours'] },
+        { id:'courseCompletions', title:'Прохождение курса', cols:['ID ☆','Сотрудник','Курс','Дата начала','Дата окончания','Тип документа','Номер документа','Часов','Действия'], dataKey:'courseCompletions', render:renderCourseCompletionsRow, addType:'courseCompletion', hasStatus:false, sortable:['start_date','end_date','hours'] },
+        { id:'teacherAchievements', title:'Достижение педагога', cols:['ID ☆','Педагог','Название','Дата','Тип','Описание','Источник','Действия'], dataKey:'teacherAchievements', render:renderTeacherAchievementsRow, addType:'teacherAchievement', hasStatus:false, sortable:['date','title'] },
+        { id:'educationalPrograms', title:'Учебная программа', cols:['ID ☆','Название','Направление','Версия','Год','Статус','Действия'], dataKey:'educationalPrograms', render:renderEducationalProgramsRow, addType:'educationalProgram', hasStatus:true, sortable:['name','year','status'] },
+        { id:'classrooms', title:'Аудитория', cols:['ID ☆','Номер','Название','Вместимость','Действия'], dataKey:'classrooms', render:renderClassroomsRow, addType:'classroom', hasStatus:false, sortable:['number','capacity'] },
+        { id:'qualificationPlan', title:'План ПК', cols:['ID ☆','Сотрудник','Курс','Плановая дата','Приоритет','Статус','Факт. дата','Результат','Действия'], dataKey:'qualificationPlan', render:renderQualificationPlanRow, addType:'qualificationPlan', hasStatus:true, sortable:['planned_date','priority','status'] },
+        { id:'methodWorkLog', title:'Журнал методической работы', cols:['ID ☆','Сотрудник','Дата','Тип','Тема','Результат','Статус','Комментарий','Действия'], dataKey:'methodWorkLog', render:renderMethodWorkLogRow, addType:'methodWorkLog', hasStatus:true, sortable:['date','type','status'] },
+        { id:'methodDevelopments', title:'Методическая разработка', cols:['ID ☆','Название','Тип','Автор','Статус','Действия'], dataKey:'methodDevelopments', render:renderMethodDevelopmentsRow, addType:'methodDevelopment', hasStatus:true, sortable:['title','type','status'] },
+        { id:'methodPlans', title:'План работы методиста', cols:['ID ☆','Название','Дата','Тип','Статус','Ответственный','Действия'], dataKey:'methodPlans', render:renderMethodPlansRow, addType:'methodPlan', hasStatus:true, sortable:['date','title','status'] },
+        { id:'groupEnrollments', title:'Запись в группу', cols:['ID ☆','Группа','Ученик','Дата начала','Дата окончания','Действия'], dataKey:'groupEnrollments', render:renderGroupEnrollmentsRow, addType:'groupEnrollment', hasStatus:false, sortable:['start_date','end_date'] }
+    ];
+    window.tableConfigs = {};
+    for (const t of tables) {
+        window.tableConfigs[t.id] = { dataKey: t.dataKey, renderFn: t.render };
+        const container = document.getElementById(`tab-${t.id}`);
+        if (!container) continue;
+        const items = allDataCache[t.dataKey] || [];
+        let filterHtml = '';
+        if (t.hasStatus) {
+            filterHtml = `<div class="filter-group"><label>Фильтр по статусу:</label>
+                <select class="filter-select" onchange="filterByStatus('${t.id}', this.value)">
+                    <option value="all">Все</option><option value="active">Активный</option><option value="inactive">Неактивный</option>
+                    <option value="finished">Завершён</option><option value="planned">Планируется</option>
+                    <option value="approved">Утверждена</option><option value="pending">На утверждении</option><option value="draft">Черновик</option>
+                </select></div>`;
+        }
+        // Добавляем фильтр по дате для таблиц с датами
+        let dateFilterHtml = '';
+        if (t.id === 'schedule' || t.id === 'contestParticipations' || t.id === 'eventConductings' || t.id === 'courseCompletions' || t.id === 'qualificationPlan' || t.id === 'methodWorkLog') {
+            dateFilterHtml = `<div class="filter-group"><label>Фильтр по дате:</label>
+                <input type="date" id="${t.id}_date_start" class="filter-select" placeholder="Дата от" onchange="filterByDateRange('${t.id}', this.value, document.getElementById('${t.id}_date_end').value)">
+                <span>-</span>
+                <input type="date" id="${t.id}_date_end" class="filter-select" placeholder="Дата до" onchange="filterByDateRange('${t.id}', document.getElementById('${t.id}_date_start').value, this.value)"></div>`;
+        }
+        const headersHtml = t.cols.map(col => {
+            const sortable = t.sortable?.some(s => col.toLowerCase().includes(s.toLowerCase()));
+            const sortIcon = sortable ? '<i class="fas fa-sort"></i>' : '';
+            return `<th onclick="${sortable ? `sortTable('${t.id}', '${col.replace(' ☆','')}')` : ''}">${col} ${sortIcon}</th>`;
+        }).join('');
+        container.innerHTML = `
+            <button class="btn-add" onclick="openModal('${t.addType}')"><i class="fas fa-plus"></i> Добавить ${t.title}</button>
+            <button class="btn-export" onclick="exportTableToCSV('${t.id}List', '${t.title}')"><i class="fas fa-file-excel"></i> Экспорт CSV</button>
+            <button class="btn-print" onclick="printTable('${t.id}List', '${t.title}')"><i class="fas fa-print"></i> Печать</button>
+            <input type="text" class="search-box" placeholder="🔍 Поиск по таблице..." oninput="filterTable('${t.id}', this.value)">
+            ${filterHtml}
+            ${dateFilterHtml}
+            <div class="table-wrapper"><table class="uniform-table" id="${t.id}List"><thead><tr>${headersHtml}</thead><tbody id="${t.id}Body"></tbody></table></div>
+        `;
+        tableState[t.id] = { currentPage: 1, rowsPerPage: 20, searchQuery: '', statusFilter: 'all', dateStart: '', dateEnd: '' };
+        renderPaginatedTable(t.id, items, t.render, 20);
+    }
+}
+
+// ======================== ПОЛНЫЕ МОДАЛЬНЫЕ ФОРМЫ ДЛЯ ВСЕХ ТАБЛИЦ ========================
+async function openModal(type, id = null) {
+    currentModalType = type;
+    currentEditId = id;
+    const modalTitle = document.getElementById('modalTitle');
+    const modalForm = document.getElementById('modalForm');
+    await loadAllData();
+    let html = '';
+    
+    // НАПРАВЛЕНИЕ
+    if (type === 'direction') {
+        modalTitle.innerText = id ? 'Редактировать направление' : 'Добавить направление';
+        html = `<label>Название *</label><input type="text" id="dirName"><label>Описание</label><textarea id="dirDescription" rows="3"></textarea><label>Иконка (fa-...)</label><input type="text" id="dirIcon" value="fa-code"><label>Порядок</label><input type="number" id="dirOrder" value="0"><label>Статус</label><select id="dirStatus"><option value="active">Активный</option><option value="inactive">Неактивный</option></select>`;
+        if (id) { const item = allDataCache.directions.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('dirName').value = item.name; document.getElementById('dirDescription').value = item.description||''; document.getElementById('dirIcon').value = item.icon||'fa-code'; document.getElementById('dirOrder').value = item.sort_order||0; document.getElementById('dirStatus').value = item.status||'active'; }, 10); }
+    }
+    // СОТРУДНИК
+    else if (type === 'employee') {
+        modalTitle.innerText = id ? 'Редактировать сотрудника' : 'Добавить сотрудника';
+        html = `<label>ФИО *</label><input type="text" id="empFullName"><label>Год рождения</label><input type="number" id="empBirthYear"><label>Должность</label><input type="text" id="empPosition"><label>Дата приёма</label><input type="date" id="empStartDate"><label>Дата увольнения</label><input type="date" id="empEndDate"><label>Email</label><input type="email" id="empEmail"><label>Телефон</label><input type="tel" id="empPhone">`;
+        if (id) { const item = allDataCache.employees.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('empFullName').value = item.full_name; document.getElementById('empBirthYear').value = item.birth_year||''; document.getElementById('empPosition').value = item.position||''; document.getElementById('empStartDate').value = item.start_date||''; document.getElementById('empEndDate').value = item.end_date||''; document.getElementById('empEmail').value = item.email||''; document.getElementById('empPhone').value = item.phone||''; }, 10); }
+    }
+    // УЧЕНИК
+    else if (type === 'student') {
+    modalTitle.innerText = id ? 'Редактировать ученика' : 'Добавить ученика';
+    const groupsOpts = allDataCache.groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+    html = `<label>ФИО *</label><input type="text" id="studentFullName">
+            <label>Дата рождения</label><input type="date" id="studentBirthDate">
+            <label>Школа</label><input type="text" id="studentSchool">
+            <label>Телефон</label><input type="tel" id="studentPhone">
+            <label>СНИЛС</label><input type="text" id="studentSnils">
+            <label>Родитель</label><input type="text" id="studentParent">
+            <label>Родство</label><input type="text" id="studentRelation">
+            <label>Логин</label><input type="text" id="studentLogin" placeholder="Логин для входа">
+            <label>Пароль</label><input type="text" id="studentPassword" placeholder="Пароль">
+            <label>Группа</label><select id="studentGroupId"><option value="">— Не выбрана —</option>${groupsOpts}</select>`;
+    if (id) { const item = allDataCache.students.find(i => i.id == id); if (item) setTimeout(() => {
+        document.getElementById('studentFullName').value = item.full_name;
+        document.getElementById('studentBirthDate').value = item.birth_date||'';
+        document.getElementById('studentSchool').value = item.school||'';
+        document.getElementById('studentPhone').value = item.phone||'';
+        document.getElementById('studentSnils').value = item.snils||'';
+        document.getElementById('studentParent').value = item.parent_name||'';
+        document.getElementById('studentRelation').value = item.relation||'';
+        document.getElementById('studentLogin').value = item.login||'';
+        document.getElementById('studentPassword').value = item.password||'';
+        const enr = allDataCache.groupEnrollments?.find(e => e.student_id == id && !e.end_date);
+        if (enr) document.getElementById('studentGroupId').value = enr.group_id;
+    }, 10); }
+}
+    // ГРУППА
+    else if (type === 'group') {
+        modalTitle.innerText = id ? 'Редактировать группу' : 'Добавить группу';
+        const dirOpts = allDataCache.directions.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        html = `<label>Название *</label><input type="text" id="groupName"><label>Направление</label><select id="groupDirectionId">${dirOpts}</select><label>Год набора</label><input type="number" id="groupYear" value="${new Date().getFullYear()}">`;
+        if (id) { const item = allDataCache.groups.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('groupName').value = item.name; document.getElementById('groupDirectionId').value = item.direction_id||''; document.getElementById('groupYear').value = item.enrollment_year||new Date().getFullYear(); }, 10); }
+    }
+    // АУДИТОРИЯ
+    else if (type === 'classroom') {
+        modalTitle.innerText = id ? 'Редактировать аудиторию' : 'Добавить аудиторию';
+        html = `<label>Номер *</label><input type="text" id="classroomNumber"><label>Название</label><input type="text" id="classroomName"><label>Вместимость</label><input type="number" id="classroomCapacity">`;
+        if (id) { const item = allDataCache.classrooms.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('classroomNumber').value = item.number; document.getElementById('classroomName').value = item.name||''; document.getElementById('classroomCapacity').value = item.capacity||''; }, 10); }
+    }
+    // КОНКУРС
+    else if (type === 'contest') {
+        modalTitle.innerText = id ? 'Редактировать конкурс' : 'Добавить конкурс';
+        html = `<label>Название *</label><input type="text" id="contestName"><label>Статус</label><select id="contestStatus"><option value="planned">Планируется</option><option value="finished">Завершён</option></select>`;
+        if (id) { const item = allDataCache.contests.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('contestName').value = item.name; document.getElementById('contestStatus').value = item.status||'planned'; }, 10); }
+    }
+    // ПУБЛИКАЦИЯ
+    else if (type === 'publication') {
+        modalTitle.innerText = id ? 'Редактировать публикацию' : 'Добавить публикацию';
+        const authorsOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Название *</label><input type="text" id="pubTitle"><label>Содержание</label><textarea id="pubContent" rows="5"></textarea><label>Журнал</label><input type="text" id="pubJournal"><label>Год</label><input type="number" id="pubYear" value="${new Date().getFullYear()}"><label>Автор</label><select id="pubEmployeeId"><option value="">— Выберите —</option>${authorsOpts}</select>`;
+        if (id) { const item = allDataCache.publications.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('pubTitle').value = item.title; document.getElementById('pubContent').value = item.content||''; document.getElementById('pubJournal').value = item.journal||''; document.getElementById('pubYear').value = item.publication_year||''; document.getElementById('pubEmployeeId').value = item.employee_id||''; }, 10); }
+    }
+    // КУРС ПК
+    else if (type === 'advancedTrainingCourse') {
+        modalTitle.innerText = id ? 'Редактировать курс ПК' : 'Добавить курс ПК';
+        html = `<label>Название *</label><input type="text" id="courseName"><label>Организатор</label><input type="text" id="courseOrganizer"><label>Часов</label><input type="number" id="courseHours"><label>Переподготовка</label><select id="courseIsRetraining"><option value="false">Повышение квалификации</option><option value="true">Профессиональная переподготовка</option></select>`;
+        if (id) { const item = allDataCache.advancedTrainingCourses?.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('courseName').value = item.name; document.getElementById('courseOrganizer').value = item.organizer||''; document.getElementById('courseHours').value = item.hours||''; document.getElementById('courseIsRetraining').value = item.is_retraining?'true':'false'; }, 10); }
+    }
+    // ЗАНЯТИЕ (РАСПИСАНИЕ)
+    else if (type === 'schedule') {
+        modalTitle.innerText = id ? 'Редактировать занятие' : 'Добавить занятие';
+        const groupsOpts = allDataCache.groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        const teachersOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        const classroomsOpts = allDataCache.classrooms.map(c => `<option value="${c.id}">${escapeHtml(c.number)} ${escapeHtml(c.name)}</option>`).join('');
+        html = `<label>Группа *</label><select id="schGroupId">${groupsOpts}</select>
+                <label>День недели *</label><select id="schWeekday"><option value="Понедельник">Понедельник</option><option value="Вторник">Вторник</option><option value="Среда">Среда</option><option value="Четверг">Четверг</option><option value="Пятница">Пятница</option><option value="Суббота">Суббота</option></select>
+                <label>Время начала *</label><input type="time" id="schStartTime">
+                <label>Время окончания *</label><input type="time" id="schEndTime">
+                <label>Преподаватель *</label><select id="schEmployeeId">${teachersOpts}</select>
+                <div class="drag-drop-area" id="dragDropArea" onclick="document.getElementById('schFile').click()"><i class="fas fa-cloud-upload-alt"></i> Перетащите файл или нажмите для загрузки</div>
+                <input type="file" id="schFile" style="display:none" onchange="handleFileUpload(this.files[0], 'schFileUrl')">
+                <input type="hidden" id="schFileUrl">
+                <label>Аудитория</label><select id="schClassroomId"><option value="">— Не выбрана —</option>${classroomsOpts}</select>
+                <label>Тема занятия</label><input type="text" id="schTopic">`;
+        if (id) { const item = allDataCache.schedule.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('schGroupId') && (document.getElementById('schGroupId').value = item.group_id||''); document.getElementById('schWeekday') && (document.getElementById('schWeekday').value = item.weekday||''); document.getElementById('schStartTime') && (document.getElementById('schStartTime').value = item.start_time||''); document.getElementById('schEndTime') && (document.getElementById('schEndTime').value = item.end_time||''); document.getElementById('schEmployeeId') && (document.getElementById('schEmployeeId').value = item.employee_id||''); document.getElementById('schClassroomId') && (document.getElementById('schClassroomId').value = item.classroom_id||''); document.getElementById('schTopic') && (document.getElementById('schTopic').value = item.topic||''); }, 10); }
+    }
+    // УЧАСТИЕ В КОНКУРСЕ
+    else if (type === 'contestParticipation') {
+        modalTitle.innerText = id ? 'Редактировать участие' : 'Добавить участие';
+        const contestsOpts = allDataCache.contests.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        const studentsOpts = allDataCache.students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)}</option>`).join('');
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Конкурс *</label><select id="cpContestId">${contestsOpts}</select>
+                <label>Тип участника *</label><select id="cpParticipantType" onchange="toggleParticipationType()"><option value="student">Ученик</option><option value="employee">Сотрудник</option></select>
+                <div id="cpStudentDiv"><label>Ученик</label><select id="cpStudentId">${studentsOpts}</select></div>
+                <div id="cpEmployeeDiv" style="display:none"><label>Сотрудник</label><select id="cpEmployeeId">${employeesOpts}</select></div>
+                <label>Дата *</label><input type="date" id="cpDate">
+                <label>Результат</label><input type="text" id="cpResult">
+                <label>Награда</label><input type="text" id="cpAward">
+                <label>Наставник</label><select id="cpMentorId"><option value="">— Без наставника —</option>${employeesOpts}</select>`;
+        if (id) { const item = allDataCache.contestParticipations.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('cpContestId') && (document.getElementById('cpContestId').value = item.contest_id||''); document.getElementById('cpParticipantType') && (document.getElementById('cpParticipantType').value = item.participant_type||'student'); if(document.getElementById('cpStudentDiv')) document.getElementById('cpStudentDiv').style.display = item.participant_type === 'student' ? 'block' : 'none'; if(document.getElementById('cpEmployeeDiv')) document.getElementById('cpEmployeeDiv').style.display = item.participant_type === 'employee' ? 'block' : 'none'; document.getElementById('cpStudentId') && (document.getElementById('cpStudentId').value = item.student_id||''); document.getElementById('cpEmployeeId') && (document.getElementById('cpEmployeeId').value = item.employee_id||''); document.getElementById('cpDate') && (document.getElementById('cpDate').value = item.date||''); document.getElementById('cpResult') && (document.getElementById('cpResult').value = item.result||''); document.getElementById('cpAward') && (document.getElementById('cpAward').value = item.award||''); document.getElementById('cpMentorId') && (document.getElementById('cpMentorId').value = item.mentor_id||''); }, 10); }
+    }
+    // ДОКУМЕНТ КОНКУРСА
+    else if (type === 'contestDocument') {
+        modalTitle.innerText = id ? 'Редактировать документ' : 'Добавить документ';
+        const contestsOpts = allDataCache.contests.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        html = `<label>Конкурс *</label><select id="cdContestId">${contestsOpts}</select>
+                <label>Тип документа</label><input type="text" id="cdType">
+                <label>Название документа *</label><input type="text" id="cdName">
+                <div class="drag-drop-area" id="dragDropAreaDoc" onclick="document.getElementById('cdFile').click()"><i class="fas fa-cloud-upload-alt"></i> Перетащите файл</div>
+                <input type="file" id="cdFile" style="display:none" onchange="handleFileUpload(this.files[0], 'cdFileUrl')">
+                <input type="hidden" id="cdFileUrl">
+                <label>Дата утверждения</label><input type="date" id="cdApprovalDate">`;
+        if (id) { const item = allDataCache.contestDocuments.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('cdContestId') && (document.getElementById('cdContestId').value = item.contest_id||''); document.getElementById('cdType') && (document.getElementById('cdType').value = item.type||''); document.getElementById('cdName') && (document.getElementById('cdName').value = item.name||''); document.getElementById('cdFileUrl') && (document.getElementById('cdFileUrl').value = item.file_url||''); document.getElementById('cdApprovalDate') && (document.getElementById('cdApprovalDate').value = item.approval_date||''); }, 10); }
+    }
+    // ЖЮРИ
+    else if (type === 'jury') {
+        modalTitle.innerText = id ? 'Редактировать члена жюри' : 'Добавить члена жюри';
+        const contestsOpts = allDataCache.contests.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Конкурс *</label><select id="juryContestId">${contestsOpts}</select>
+                <label>Сотрудник *</label><select id="juryEmployeeId">${employeesOpts}</select>
+                <label>Роль</label><input type="text" id="juryRole">`;
+        if (id) { const item = allDataCache.jury.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('juryContestId') && (document.getElementById('juryContestId').value = item.contest_id||''); document.getElementById('juryEmployeeId') && (document.getElementById('juryEmployeeId').value = item.employee_id||''); document.getElementById('juryRole') && (document.getElementById('juryRole').value = item.role||''); }, 10); }
+    }
+    // МЕРОПРИЯТИЕ
+    else if (type === 'event') {
+        modalTitle.innerText = id ? 'Редактировать мероприятие' : 'Добавить мероприятие';
+        html = `<label>Тип мероприятия *</label><select id="eventType"><option value="prof_test">Профпроба</option><option value="master_class_school">МК для школ</option><option value="master_class_teacher">МК для педагогов</option></select>
+                <label>Название *</label><input type="text" id="eventName">`;
+        if (id) { const item = allDataCache.events.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('eventType') && (document.getElementById('eventType').value = item.type||''); document.getElementById('eventName') && (document.getElementById('eventName').value = item.name||''); }, 10); }
+    }
+    // ПРОВЕДЕНИЕ МЕРОПРИЯТИЯ
+    else if (type === 'eventConducting') {
+        modalTitle.innerText = id ? 'Редактировать проведение' : 'Добавить проведение';
+        const eventsOpts = allDataCache.events.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Мероприятие *</label><select id="ecEventId">${eventsOpts}</select>
+                <label>Дата *</label><input type="date" id="ecDate">
+                <label>Место</label><input type="text" id="ecLocation">
+                <label>Организатор</label><input type="text" id="ecOrganizer">
+                <label>Количество участников</label><input type="number" id="ecParticipantsCount" value="0">
+                <label>Ведущий</label><select id="ecEmployeeId">${employeesOpts}</select>`;
+        if (id) { const item = allDataCache.eventConductings.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('ecEventId') && (document.getElementById('ecEventId').value = item.event_id||''); document.getElementById('ecDate') && (document.getElementById('ecDate').value = item.date||''); document.getElementById('ecLocation') && (document.getElementById('ecLocation').value = item.location||''); document.getElementById('ecOrganizer') && (document.getElementById('ecOrganizer').value = item.organizer||''); document.getElementById('ecParticipantsCount') && (document.getElementById('ecParticipantsCount').value = item.participants_count||0); document.getElementById('ecEmployeeId') && (document.getElementById('ecEmployeeId').value = item.employee_id||''); }, 10); }
+    }
+    // ЗАПИСЬ НА МЕРОПРИЯТИЕ
+    else if (type === 'eventRegistration') {
+        modalTitle.innerText = id ? 'Редактировать запись' : 'Добавить запись';
+        const conductingsOpts = allDataCache.eventConductings.map(c => `<option value="${c.id}">Проведение #${c.id} от ${c.date}</option>`).join('');
+        html = `<label>Проведение мероприятия *</label><select id="erEventConductingId">${conductingsOpts}</select>
+                <label>ФИО участника *</label><input type="text" id="erName">
+                <label>Телефон *</label><input type="tel" id="erPhone">
+                <label>Email</label><input type="email" id="erEmail">
+                <label>Дата записи</label><input type="date" id="erCreatedAt">`;
+        if (id) { const item = allDataCache.eventRegistrations.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('erEventConductingId') && (document.getElementById('erEventConductingId').value = item.event_conducting_id||''); document.getElementById('erName') && (document.getElementById('erName').value = item.name||''); document.getElementById('erPhone') && (document.getElementById('erPhone').value = item.phone||''); document.getElementById('erEmail') && (document.getElementById('erEmail').value = item.email||''); document.getElementById('erCreatedAt') && (document.getElementById('erCreatedAt').value = item.created_at||''); }, 10); }
+    }
+    // ПРОХОЖДЕНИЕ КУРСА
+    else if (type === 'courseCompletion') {
+        modalTitle.innerText = id ? 'Редактировать прохождение' : 'Добавить прохождение';
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        const coursesOpts = allDataCache.advancedTrainingCourses?.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        html = `<label>Сотрудник *</label><select id="ccEmployeeId">${employeesOpts}</select>
+                <label>Курс *</label><select id="ccCourseId">${coursesOpts}</select>
+                <label>Дата начала</label><input type="date" id="ccStartDate">
+                <label>Дата окончания</label><input type="date" id="ccEndDate">
+                <label>Тип документа</label><input type="text" id="ccDocType" placeholder="Удостоверение / Диплом">
+                <label>Номер документа</label><input type="text" id="ccDocNumber">
+                <label>Часы</label><input type="number" id="ccHours">`;
+        if (id) { const item = allDataCache.courseCompletions.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('ccEmployeeId') && (document.getElementById('ccEmployeeId').value = item.employee_id||''); document.getElementById('ccCourseId') && (document.getElementById('ccCourseId').value = item.course_id||''); document.getElementById('ccStartDate') && (document.getElementById('ccStartDate').value = item.start_date||''); document.getElementById('ccEndDate') && (document.getElementById('ccEndDate').value = item.end_date||''); document.getElementById('ccDocType') && (document.getElementById('ccDocType').value = item.doc_type||''); document.getElementById('ccDocNumber') && (document.getElementById('ccDocNumber').value = item.doc_number||''); document.getElementById('ccHours') && (document.getElementById('ccHours').value = item.hours||''); }, 10); }
+    }
+    // ДОСТИЖЕНИЕ ПЕДАГОГА
+    else if (type === 'teacherAchievement') {
+        modalTitle.innerText = id ? 'Редактировать достижение' : 'Добавить достижение';
+        const teachersOpts = allDataCache.employees.filter(e=>e.position && e.position.includes('Педагог')).map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Педагог *</label><select id="taTeacherId">${teachersOpts}</select>
+                <label>Название *</label><input type="text" id="taTitle">
+                <label>Дата</label><input type="date" id="taDate">
+                <label>Тип</label><select id="taType"><option value="diploma">🏅 Диплом</option><option value="certificate">📜 Сертификат</option><option value="gratitude">🙏 Благодарность</option><option value="publication">📚 Публикация</option><option value="other">✨ Другое</option></select>
+                <label>Описание</label><textarea id="taDescription" rows="3"></textarea>
+                <label>Источник</label><input type="text" id="taSource">`;
+        if (id) { const item = allDataCache.teacherAchievements.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('taTeacherId') && (document.getElementById('taTeacherId').value = item.teacher_id||''); document.getElementById('taTitle') && (document.getElementById('taTitle').value = item.title||''); document.getElementById('taDate') && (document.getElementById('taDate').value = item.date||''); document.getElementById('taType') && (document.getElementById('taType').value = item.type||'diploma'); document.getElementById('taDescription') && (document.getElementById('taDescription').value = item.description||''); document.getElementById('taSource') && (document.getElementById('taSource').value = item.source||''); }, 10); }
+    }
+    // УЧЕБНАЯ ПРОГРАММА
+    else if (type === 'educationalProgram') {
+        modalTitle.innerText = id ? 'Редактировать программу' : 'Добавить программу';
+        const dirsOpts = allDataCache.directions.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        html = `<label>Название *</label><input type="text" id="epName">
+                <label>Направление *</label><select id="epDirectionId">${dirsOpts}</select>
+                <label>Версия</label><input type="text" id="epVersion" value="1.0">
+                <label>Год</label><input type="number" id="epYear" value="${new Date().getFullYear()}">
+                <label>Содержание</label><textarea id="epContent" rows="4"></textarea>
+                <label>Статус</label><select id="epStatus"><option value="draft">Черновик</option><option value="pending">На утверждении</option><option value="approved">Утверждена</option></select>`;
+        if (id) { const item = allDataCache.educationalPrograms.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('epName') && (document.getElementById('epName').value = item.name||''); document.getElementById('epDirectionId') && (document.getElementById('epDirectionId').value = item.direction_id||''); document.getElementById('epVersion') && (document.getElementById('epVersion').value = item.version||'1.0'); document.getElementById('epYear') && (document.getElementById('epYear').value = item.year||''); document.getElementById('epContent') && (document.getElementById('epContent').value = item.content||''); document.getElementById('epStatus') && (document.getElementById('epStatus').value = item.status||'draft'); }, 10); }
+    }
+    // ПЛАН ПК
+    else if (type === 'qualificationPlan') {
+        modalTitle.innerText = id ? 'Редактировать план ПК' : 'Добавить план ПК';
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        const coursesOpts = allDataCache.advancedTrainingCourses?.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        html = `<label>Сотрудник *</label><select id="qpEmployeeId">${employeesOpts}</select>
+                <label>Курс *</label><select id="qpCourseId">${coursesOpts}</select>
+                <label>Плановая дата *</label><input type="date" id="qpPlannedDate">
+                <label>Приоритет</label><select id="qpPriority"><option value="high">🔴 Высокий</option><option value="medium">🟡 Средний</option><option value="low">🟢 Низкий</option></select>
+                <label>Статус</label><select id="qpStatus"><option value="planned">Запланировано</option><option value="completed">Выполнено</option></select>
+                <label>Фактическая дата</label><input type="date" id="qpActualDate">
+                <label>Результат</label><input type="text" id="qpResult">`;
+        if (id) { const item = allDataCache.qualificationPlan.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('qpEmployeeId') && (document.getElementById('qpEmployeeId').value = item.employee_id||''); document.getElementById('qpCourseId') && (document.getElementById('qpCourseId').value = item.course_id||''); document.getElementById('qpPlannedDate') && (document.getElementById('qpPlannedDate').value = item.planned_date||''); document.getElementById('qpPriority') && (document.getElementById('qpPriority').value = item.priority||'medium'); document.getElementById('qpStatus') && (document.getElementById('qpStatus').value = item.status||'planned'); document.getElementById('qpActualDate') && (document.getElementById('qpActualDate').value = item.actual_date||''); document.getElementById('qpResult') && (document.getElementById('qpResult').value = item.result||''); }, 10); }
+    }
+    // ЖУРНАЛ МЕТОДИЧЕСКОЙ РАБОТЫ
+    else if (type === 'methodWorkLog') {
+        modalTitle.innerText = id ? 'Редактировать запись' : 'Добавить запись';
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Сотрудник *</label><select id="mwlEmployeeId">${employeesOpts}</select>
+                <label>Дата *</label><input type="date" id="mwlDate">
+                <label>Тип работы *</label><select id="mwlType"><option value="open_lesson">📖 Открытое занятие</option><option value="open_lesson_visited">👀 Посещённое занятие</option><option value="report">📊 Доклад</option><option value="webinar">💻 Вебинар</option><option value="publication">📝 Публикация</option><option value="method_council">👥 Методсовет</option></select>
+                <label>Тема *</label><input type="text" id="mwlTopic">
+                <label>Результат</label><textarea id="mwlResult" rows="2"></textarea>
+                <label>Статус</label><select id="mwlStatus"><option value="pending">На проверке</option><option value="approved">Утверждено</option></select>
+                <label>Комментарий методиста</label><textarea id="mwlMethodistComment" rows="2"></textarea>`;
+        if (id) { const item = allDataCache.methodWorkLog.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('mwlEmployeeId') && (document.getElementById('mwlEmployeeId').value = item.employee_id||''); document.getElementById('mwlDate') && (document.getElementById('mwlDate').value = item.date||''); document.getElementById('mwlType') && (document.getElementById('mwlType').value = item.type||''); document.getElementById('mwlTopic') && (document.getElementById('mwlTopic').value = item.topic||''); document.getElementById('mwlResult') && (document.getElementById('mwlResult').value = item.result||''); document.getElementById('mwlStatus') && (document.getElementById('mwlStatus').value = item.status||'pending'); document.getElementById('mwlMethodistComment') && (document.getElementById('mwlMethodistComment').value = item.methodist_comment||''); }, 10); }
+    }
+    // МЕТОДИЧЕСКАЯ РАЗРАБОТКА
+    else if (type === 'methodDevelopment') {
+        modalTitle.innerText = id ? 'Редактировать разработку' : 'Добавить разработку';
+        const authorsOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Название *</label><input type="text" id="mdTitle">
+                <label>Тип</label><select id="mdType"><option value="lesson_plan">📋 Конспект занятия</option><option value="presentation">📊 Презентация</option><option value="test">✏️ Тест</option><option value="handout">📄 Раздаточный материал</option><option value="other">📁 Другое</option></select>
+                <label>Содержание</label><textarea id="mdContent" rows="4"></textarea>
+                <div class="drag-drop-area" id="dragDropAreaDev" onclick="document.getElementById('mdFile').click()"><i class="fas fa-cloud-upload-alt"></i> Перетащите файл</div>
+                <input type="file" id="mdFile" style="display:none" onchange="handleFileUpload(this.files[0], 'mdFileUrl')">
+                <input type="hidden" id="mdFileUrl">
+                <label>Автор</label><select id="mdAuthorId">${authorsOpts}</select>
+                <label>Статус</label><select id="mdStatus"><option value="draft">Черновик</option><option value="review">На рецензии</option><option value="approved">Утверждено</option></select>`;
+        if (id) { const item = allDataCache.methodDevelopments.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('mdTitle') && (document.getElementById('mdTitle').value = item.title||''); document.getElementById('mdType') && (document.getElementById('mdType').value = item.type||''); document.getElementById('mdContent') && (document.getElementById('mdContent').value = item.content||''); document.getElementById('mdFileUrl') && (document.getElementById('mdFileUrl').value = item.file_url||''); document.getElementById('mdAuthorId') && (document.getElementById('mdAuthorId').value = item.author_id||''); document.getElementById('mdStatus') && (document.getElementById('mdStatus').value = item.status||'draft'); }, 10); }
+    }
+    // ПЛАН РАБОТЫ МЕТОДИСТА
+    else if (type === 'methodPlan') {
+        modalTitle.innerText = id ? 'Редактировать план' : 'Добавить план';
+        const employeesOpts = allDataCache.employees.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
+        html = `<label>Название *</label><input type="text" id="mpTitle">
+                <label>Описание</label><textarea id="mpDescription" rows="3"></textarea>
+                <label>Дата *</label><input type="date" id="mpDate">
+                <label>Тип</label><select id="mpType"><option value="совет">Педагогический совет</option><option value="мастер-класс">Мастер-класс</option><option value="открытое занятие">Открытое занятие</option><option value="семинар">Семинар</option><option value="вебинар">Вебинар</option></select>
+                <label>Статус</label><select id="mpStatus"><option value="planned">Запланировано</option><option value="completed">Выполнено</option></select>
+                <label>Ответственный</label><select id="mpResponsibleId">${employeesOpts}</select>`;
+        if (id) { const item = allDataCache.methodPlans.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('mpTitle') && (document.getElementById('mpTitle').value = item.title||''); document.getElementById('mpDescription') && (document.getElementById('mpDescription').value = item.description||''); document.getElementById('mpDate') && (document.getElementById('mpDate').value = item.date||''); document.getElementById('mpType') && (document.getElementById('mpType').value = item.type||''); document.getElementById('mpStatus') && (document.getElementById('mpStatus').value = item.status||'planned'); document.getElementById('mpResponsibleId') && (document.getElementById('mpResponsibleId').value = item.responsible_id||''); }, 10); }
+    }
+    // ЗАПИСЬ В ГРУППУ
+    else if (type === 'groupEnrollment') {
+        modalTitle.innerText = id ? 'Редактировать запись' : 'Добавить запись';
+        const groupsOpts = allDataCache.groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        const studentsOpts = allDataCache.students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)}</option>`).join('');
+        html = `<label>Группа *</label><select id="geGroupId">${groupsOpts}</select>
+                <label>Ученик *</label><select id="geStudentId">${studentsOpts}</select>
+                <label>Дата начала</label><input type="date" id="geStartDate">
+                <label>Дата окончания</label><input type="date" id="geEndDate">`;
+        if (id) { const item = allDataCache.groupEnrollments.find(i => i.id == id); if (item) setTimeout(() => { document.getElementById('geGroupId') && (document.getElementById('geGroupId').value = item.group_id||''); document.getElementById('geStudentId') && (document.getElementById('geStudentId').value = item.student_id||''); document.getElementById('geStartDate') && (document.getElementById('geStartDate').value = item.start_date||''); document.getElementById('geEndDate') && (document.getElementById('geEndDate').value = item.end_date||''); }, 10); }
+    }
+    else {
+        modalTitle.innerText = (id ? 'Редактировать' : 'Добавить') + ' ' + type;
+        html = `<p>Форма для "${type}" готова!</p>`;
+    }
+    modalForm.innerHTML = html;
+    // Добавляем drag-and-drop обработчики
+    setupDragDrop();
+    document.getElementById('modal').style.display = 'flex';
+}
+
+function toggleParticipationType() {
+    const type = document.getElementById('cpParticipantType')?.value;
+    const studentDiv = document.getElementById('cpStudentDiv');
+    const employeeDiv = document.getElementById('cpEmployeeDiv');
+    if (studentDiv) studentDiv.style.display = type === 'student' ? 'block' : 'none';
+    if (employeeDiv) employeeDiv.style.display = type === 'employee' ? 'block' : 'none';
+}
+
+function setupDragDrop() {
+    const areas = document.querySelectorAll('.drag-drop-area');
+    areas.forEach(area => {
+        area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('drag-over'); });
+        area.addEventListener('dragleave', () => { area.classList.remove('drag-over'); });
+        area.addEventListener('drop', (e) => {
+            e.preventDefault();
+            area.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            const inputId = area.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+            if (file && inputId) handleFileUpload(file, inputId.replace(/\$\{([^}]+)\}/g, ''));
+        });
+    });
+}
+
+function handleFileUpload(file, targetInputId) {
+    if (!file) return;
+    // В реальной системе здесь была бы загрузка на сервер
+    const fakeUrl = URL.createObjectURL(file);
+    const hiddenInput = document.getElementById(targetInputId);
+    if (hiddenInput) hiddenInput.value = fakeUrl;
+    showNotification(`Файл "${file.name}" загружен`, 'success');
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; currentModalType = null; currentEditId = null; }
+// ======================== ЧАСТЬ 5: СОХРАНЕНИЕ, УДАЛЕНИЕ, БЭКАП И ЗАВЕРШАЮЩИЕ ФУНКЦИИ ========================
+
+// ======================== СОХРАНЕНИЕ ДАННЫХ ИЗ МОДАЛЬНОГО ОКНА ========================
+async function saveModalData() {
+   if (!currentModalType) return;
+
+    // Обработка ручного добавления записи в журнал
+    if (currentModalType === 'logEntry') {
+        const success = saveLogEntryManually();
+        if (success) {
+            closeModal();
+            renderLogTable();
+        }
+        return;
+    }
+
+    let data = {}, action = '', method = 'POST';
+    
+    switch(currentModalType) {
+        case 'direction':
+            data = { 
+                name: document.getElementById('dirName')?.value, 
+                description: document.getElementById('dirDescription')?.value, 
+                icon: document.getElementById('dirIcon')?.value, 
+                sort_order: parseInt(document.getElementById('dirOrder')?.value)||0, 
+                status: document.getElementById('dirStatus')?.value 
+            };
+            if (!data.name) { showNotification('Введите название направления', 'error'); return; }
+            action = currentEditId ? `updateDirection&id=${currentEditId}` : 'addDirection';
+            method = currentEditId ? 'PUT' : 'POST';
+            break;
+            
+        case 'employee':
+            data = { 
+                full_name: document.getElementById('empFullName')?.value, 
+                birth_year: parseInt(document.getElementById('empBirthYear')?.value)||null, 
+                position: document.getElementById('empPosition')?.value, 
+                start_date: document.getElementById('empStartDate')?.value, 
+                end_date: document.getElementById('empEndDate')?.value||null, 
+                email: document.getElementById('empEmail')?.value, 
+                phone: document.getElementById('empPhone')?.value 
+            };
+            if (!data.full_name) { showNotification('Введите ФИО сотрудника', 'error'); return; }
+            action = currentEditId ? `updateEmployee&id=${currentEditId}` : 'addEmployee';
+            break;
+            
+       case 'student':
+    data = { 
+        full_name: document.getElementById('studentFullName')?.value, 
+        birth_date: document.getElementById('studentBirthDate')?.value, 
+        school: document.getElementById('studentSchool')?.value, 
+        phone: document.getElementById('studentPhone')?.value, 
+        snils: document.getElementById('studentSnils')?.value, 
+        parent_name: document.getElementById('studentParent')?.value, 
+        relation: document.getElementById('studentRelation')?.value,
+        login: document.getElementById('studentLogin')?.value,
+        password: document.getElementById('studentPassword')?.value
+    };
+    if (!data.full_name) { showNotification('Введите ФИО ученика', 'error'); return; }
+    action = currentEditId ? `updateStudent&id=${currentEditId}` : 'addStudent';
+    const groupId = document.getElementById('studentGroupId')?.value;
+    if (groupId && !currentEditId) { 
+        await apiCall('addGroupEnrollment', 'POST', { group_id: parseInt(groupId), student_id: currentEditId, start_date: new Date().toISOString().slice(0,10) });
+    }
+    break;
+            
+        case 'group':
+            data = { 
+                name: document.getElementById('groupName')?.value, 
+                direction_id: parseInt(document.getElementById('groupDirectionId')?.value), 
+                enrollment_year: parseInt(document.getElementById('groupYear')?.value) 
+            };
+            if (!data.name) { showNotification('Введите название группы', 'error'); return; }
+            action = currentEditId ? `updateGroup&id=${currentEditId}` : 'addGroup';
+            break;
+            
+        case 'classroom':
+            data = { 
+                number: document.getElementById('classroomNumber')?.value, 
+                name: document.getElementById('classroomName')?.value, 
+                capacity: parseInt(document.getElementById('classroomCapacity')?.value)||null 
+            };
+            if (!data.number) { showNotification('Введите номер аудитории', 'error'); return; }
+            action = currentEditId ? `updateClassroom&id=${currentEditId}` : 'addClassroom';
+            break;
+            
+        case 'contest':
+            data = { 
+                name: document.getElementById('contestName')?.value, 
+                status: document.getElementById('contestStatus')?.value 
+            };
+            if (!data.name) { showNotification('Введите название конкурса', 'error'); return; }
+            action = currentEditId ? `updateContest&id=${currentEditId}` : 'addContest';
+            break;
+            
+        case 'publication':
+            data = { 
+                title: document.getElementById('pubTitle')?.value, 
+                content: document.getElementById('pubContent')?.value||'', 
+                journal: document.getElementById('pubJournal')?.value, 
+                publication_year: parseInt(document.getElementById('pubYear')?.value)||null, 
+                employee_id: parseInt(document.getElementById('pubEmployeeId')?.value)||null 
+            };
+            if (!data.title) { showNotification('Введите название публикации', 'error'); return; }
+            action = currentEditId ? `updatePublication&id=${currentEditId}` : 'addPublication';
+            break;
+            
+        case 'advancedTrainingCourse':
+            data = { 
+                name: document.getElementById('courseName')?.value, 
+                organizer: document.getElementById('courseOrganizer')?.value, 
+                hours: parseInt(document.getElementById('courseHours')?.value)||null, 
+                is_retraining: document.getElementById('courseIsRetraining')?.value === 'true' 
+            };
+            if (!data.name) { showNotification('Введите название курса', 'error'); return; }
+            action = currentEditId ? `updateAdvancedTrainingCourse&id=${currentEditId}` : 'addAdvancedTrainingCourse';
+            break;
+            
+        case 'schedule':
+            data = { 
+                group_id: parseInt(document.getElementById('schGroupId')?.value), 
+                weekday: document.getElementById('schWeekday')?.value, 
+                start_time: document.getElementById('schStartTime')?.value, 
+                end_time: document.getElementById('schEndTime')?.value, 
+                employee_id: parseInt(document.getElementById('schEmployeeId')?.value), 
+                classroom_id: parseInt(document.getElementById('schClassroomId')?.value)||null, 
+                topic: document.getElementById('schTopic')?.value||'',
+                file_url: document.getElementById('schFileUrl')?.value||null
+            };
+            if (!data.group_id || !data.weekday || !data.start_time || !data.end_time || !data.employee_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateSchedule&id=${currentEditId}` : 'addSchedule';
+            break;
+            
+        case 'contestParticipation':
+            data = { 
+                contest_id: parseInt(document.getElementById('cpContestId')?.value), 
+                participant_type: document.getElementById('cpParticipantType')?.value, 
+                student_id: document.getElementById('cpParticipantType')?.value === 'student' ? parseInt(document.getElementById('cpStudentId')?.value) : null, 
+                employee_id: document.getElementById('cpParticipantType')?.value === 'employee' ? parseInt(document.getElementById('cpEmployeeId')?.value) : null, 
+                date: document.getElementById('cpDate')?.value, 
+                result: document.getElementById('cpResult')?.value||'', 
+                award: document.getElementById('cpAward')?.value||'', 
+                mentor_id: parseInt(document.getElementById('cpMentorId')?.value)||null 
+            };
+            if (!data.contest_id || !data.date) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateContestParticipation&id=${currentEditId}` : 'addContestParticipation';
+            break;
+            
+        case 'contestDocument':
+            data = { 
+                contest_id: parseInt(document.getElementById('cdContestId')?.value), 
+                type: document.getElementById('cdType')?.value||'', 
+                name: document.getElementById('cdName')?.value, 
+                file_url: document.getElementById('cdFileUrl')?.value||'', 
+                approval_date: document.getElementById('cdApprovalDate')?.value||null 
+            };
+            if (!data.contest_id || !data.name) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateContestDocument&id=${currentEditId}` : 'addContestDocument';
+            break;
+            
+        case 'jury':
+            data = { 
+                contest_id: parseInt(document.getElementById('juryContestId')?.value), 
+                employee_id: parseInt(document.getElementById('juryEmployeeId')?.value), 
+                role: document.getElementById('juryRole')?.value||'' 
+            };
+            if (!data.contest_id || !data.employee_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateJury&id=${currentEditId}` : 'addJury';
+            break;
+            
+        case 'event':
+            data = { 
+                type: document.getElementById('eventType')?.value, 
+                name: document.getElementById('eventName')?.value 
+            };
+            if (!data.name) { showNotification('Введите название мероприятия', 'error'); return; }
+            action = currentEditId ? `updateEvent&id=${currentEditId}` : 'addEvent';
+            break;
+            
+        case 'eventConducting':
+            data = { 
+                event_id: parseInt(document.getElementById('ecEventId')?.value), 
+                date: document.getElementById('ecDate')?.value, 
+                location: document.getElementById('ecLocation')?.value, 
+                organizer: document.getElementById('ecOrganizer')?.value, 
+                participants_count: parseInt(document.getElementById('ecParticipantsCount')?.value)||0, 
+                employee_id: parseInt(document.getElementById('ecEmployeeId')?.value) 
+            };
+            if (!data.event_id || !data.date || !data.employee_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateEventConducting&id=${currentEditId}` : 'addEventConducting';
+            break;
+            
+        case 'eventRegistration':
+            data = { 
+                event_conducting_id: parseInt(document.getElementById('erEventConductingId')?.value), 
+                name: document.getElementById('erName')?.value, 
+                phone: document.getElementById('erPhone')?.value, 
+                email: document.getElementById('erEmail')?.value||'', 
+                created_at: document.getElementById('erCreatedAt')?.value||new Date().toISOString().slice(0,10) 
+            };
+            if (!data.event_conducting_id || !data.name || !data.phone) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateEventRegistration&id=${currentEditId}` : 'addEventRegistration';
+            break;
+            
+        case 'courseCompletion':
+            data = { 
+                employee_id: parseInt(document.getElementById('ccEmployeeId')?.value), 
+                course_id: parseInt(document.getElementById('ccCourseId')?.value), 
+                start_date: document.getElementById('ccStartDate')?.value, 
+                end_date: document.getElementById('ccEndDate')?.value, 
+                doc_type: document.getElementById('ccDocType')?.value||'', 
+                doc_number: document.getElementById('ccDocNumber')?.value||'', 
+                hours: parseInt(document.getElementById('ccHours')?.value)||0 
+            };
+            if (!data.employee_id || !data.course_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateCourseCompletion&id=${currentEditId}` : 'addCourseCompletion';
+            break;
+            
+        case 'teacherAchievement':
+            data = { 
+                teacher_id: parseInt(document.getElementById('taTeacherId')?.value), 
+                title: document.getElementById('taTitle')?.value, 
+                date: document.getElementById('taDate')?.value, 
+                type: document.getElementById('taType')?.value, 
+                description: document.getElementById('taDescription')?.value||'', 
+                source: document.getElementById('taSource')?.value||'' 
+            };
+            if (!data.teacher_id || !data.title) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateTeacherAchievement&id=${currentEditId}` : 'addTeacherAchievement';
+            break;
+            
+        case 'educationalProgram':
+            data = { 
+                name: document.getElementById('epName')?.value, 
+                direction_id: parseInt(document.getElementById('epDirectionId')?.value), 
+                version: document.getElementById('epVersion')?.value||'1.0', 
+                year: parseInt(document.getElementById('epYear')?.value)||null, 
+                content: document.getElementById('epContent')?.value||'', 
+                status: document.getElementById('epStatus')?.value 
+            };
+            if (!data.name || !data.direction_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateEducationalProgram&id=${currentEditId}` : 'addEducationalProgram';
+            break;
+            
+        case 'qualificationPlan':
+            data = { 
+                employee_id: parseInt(document.getElementById('qpEmployeeId')?.value), 
+                course_id: parseInt(document.getElementById('qpCourseId')?.value), 
+                planned_date: document.getElementById('qpPlannedDate')?.value, 
+                priority: document.getElementById('qpPriority')?.value, 
+                status: document.getElementById('qpStatus')?.value, 
+                actual_date: document.getElementById('qpActualDate')?.value||null, 
+                result: document.getElementById('qpResult')?.value||null 
+            };
+            if (!data.employee_id || !data.course_id || !data.planned_date) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateQualificationPlan&id=${currentEditId}` : 'addQualificationPlan';
+            break;
+            
+        case 'methodWorkLog':
+            data = { 
+                employee_id: parseInt(document.getElementById('mwlEmployeeId')?.value), 
+                date: document.getElementById('mwlDate')?.value, 
+                type: document.getElementById('mwlType')?.value, 
+                topic: document.getElementById('mwlTopic')?.value, 
+                result: document.getElementById('mwlResult')?.value||'', 
+                status: document.getElementById('mwlStatus')?.value, 
+                methodist_comment: document.getElementById('mwlMethodistComment')?.value||null 
+            };
+            if (!data.employee_id || !data.date || !data.topic) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateMethodWorkLog&id=${currentEditId}` : 'addMethodWorkLog';
+            break;
+            
+        case 'methodDevelopment':
+            data = { 
+                title: document.getElementById('mdTitle')?.value, 
+                type: document.getElementById('mdType')?.value, 
+                content: document.getElementById('mdContent')?.value||'', 
+                file_url: document.getElementById('mdFileUrl')?.value||'', 
+                author_id: parseInt(document.getElementById('mdAuthorId')?.value), 
+                status: document.getElementById('mdStatus')?.value 
+            };
+            if (!data.title || !data.author_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateMethodDevelopment&id=${currentEditId}` : 'addMethodDevelopment';
+            break;
+            
+        case 'methodPlan':
+            data = { 
+                title: document.getElementById('mpTitle')?.value, 
+                description: document.getElementById('mpDescription')?.value||'', 
+                date: document.getElementById('mpDate')?.value, 
+                type: document.getElementById('mpType')?.value, 
+                status: document.getElementById('mpStatus')?.value, 
+                responsible_id: parseInt(document.getElementById('mpResponsibleId')?.value) 
+            };
+            if (!data.title || !data.date || !data.responsible_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateMethodPlan&id=${currentEditId}` : 'addMethodPlan';
+            break;
+            
+        case 'groupEnrollment':
+            data = { 
+                group_id: parseInt(document.getElementById('geGroupId')?.value), 
+                student_id: parseInt(document.getElementById('geStudentId')?.value), 
+                start_date: document.getElementById('geStartDate')?.value, 
+                end_date: document.getElementById('geEndDate')?.value||null 
+            };
+            if (!data.group_id || !data.student_id) { 
+                showNotification('Заполните все обязательные поля', 'error'); 
+                return; 
+            }
+            action = currentEditId ? `updateGroupEnrollment&id=${currentEditId}` : 'addGroupEnrollment';
+            break;
+            
+        default:
+            showNotification('Сохранение для этого типа недоступно', 'error');
+            closeModal();
+            return;
+    }
+    
+    const result = await apiCall(action, method, data, currentEditId);
+    if (result && result.success) {
+        showNotification(currentEditId ? 'Запись обновлена' : 'Запись добавлена');
+        // Добавляем уведомление
+        addNotification('Изменение данных', `${currentEditId ? 'Обновлена' : 'Добавлена'} запись в ${currentModalType}`, 'info');
+        closeModal();
+        await renderAllTabs();
+        await updateStats();
+        // Обновляем специфичные вкладки
+        renderReportsTab();
+        renderPerformanceTab();
+        renderCalendarTab();
+        renderLogTable();
+    } else {
+        showNotification('Ошибка сохранения', 'error');
+    }
+}
+
+// ======================== УДАЛЕНИЕ ЗАПИСЕЙ ========================
+function deleteItem(type, id) {
+    pendingDeleteType = type;
+    pendingDeleteId = id;
+    document.getElementById('confirmMessage').innerHTML = 'Вы действительно хотите удалить эту запись?';
+    document.getElementById('confirmOverlay').classList.add('active');
+}
+
+function closeConfirm() {
+    document.getElementById('confirmOverlay').classList.remove('active');
+    pendingDeleteType = null;
+    pendingDeleteId = null;
+}
+
+async function confirmDelete() {
+    if (!pendingDeleteType || pendingDeleteId === null) { closeConfirm(); return; }
+    
+    let action = '';
+    switch(pendingDeleteType) {
+        case 'direction': action = 'deleteDirection'; break;
+        case 'employee': action = 'deleteEmployee'; break;
+        case 'student': action = 'deleteStudent'; break;
+        case 'group': action = 'deleteGroup'; break;
+        case 'schedule': action = 'deleteSchedule'; break;
+        case 'contest': action = 'deleteContest'; break;
+        case 'contestParticipation': action = 'deleteContestParticipation'; break;
+        case 'contestDocument': action = 'deleteContestDocument'; break;
+        case 'jury': action = 'deleteJury'; break;
+        case 'event': action = 'deleteEvent'; break;
+        case 'eventConducting': action = 'deleteEventConducting'; break;
+        case 'eventRegistration': action = 'deleteEventRegistration'; break;
+        case 'publication': action = 'deletePublication'; break;
+        case 'advancedTrainingCourse': action = 'deleteAdvancedTrainingCourse'; break;
+        case 'courseCompletion': action = 'deleteCourseCompletion'; break;
+        case 'teacherAchievement': action = 'deleteTeacherAchievement'; break;
+        case 'educationalProgram': action = 'deleteEducationalProgram'; break;
+        case 'classroom': action = 'deleteClassroom'; break;
+        case 'qualificationPlan': action = 'deleteQualificationPlan'; break;
+        case 'methodWorkLog': action = 'deleteMethodWorkLog'; break;
+        case 'methodDevelopment': action = 'deleteMethodDevelopment'; break;
+        case 'methodPlan': action = 'deleteMethodPlan'; break;
+        case 'groupEnrollment': action = 'deleteGroupEnrollment'; break;
+        default: showNotification('Удаление этого типа не поддерживается', 'error'); closeConfirm(); return;
+    }
+    
+    const result = await apiCall(`${action}&id=${pendingDeleteId}`, 'DELETE');
+    if (result && result.success) {
+        showNotification('Запись удалена');
+        addNotification('Удаление данных', `Удалена запись из ${pendingDeleteType}`, 'warning');
+        await renderAllTabs();
+        await updateStats();
+        renderReportsTab();
+        renderPerformanceTab();
+        renderCalendarTab();
+        renderLogTable();
+    } else {
+        showNotification('Ошибка удаления', 'error');
+    }
+    closeConfirm();
+}
+
+// ======================== РЕЗЕРВНОЕ КОПИРОВАНИЕ ========================
+async function downloadBackup() {
+    const data = await loadAllData();
+    const backupData = {
+        version: '1.0',
+        date: new Date().toISOString(),
+        data: allDataCache,
+        favorites: favoriteItems,
+        logs: actionLog,
+        notifications: notifications
+    };
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `itcube_full_backup_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showNotification('Резервная копия создана');
+    addNotification('Бэкап', 'Создана резервная копия всех данных', 'success');
+}
+
+function uploadBackup() { 
+    document.getElementById('backupFileInput').click(); 
+}
+
+async function restoreBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try {
+            const backupData = JSON.parse(e.target.result);
+            if (backupData.data) {
+                Object.assign(allDataCache, backupData.data);
+            }
+            if (backupData.favorites) {
+                favoriteItems = backupData.favorites;
+                localStorage.setItem('favoriteItems', JSON.stringify(favoriteItems));
+            }
+            if (backupData.logs) {
+                actionLog = backupData.logs;
+                localStorage.setItem('actionLog', JSON.stringify(actionLog));
+            }
+            if (backupData.notifications) {
+                notifications = backupData.notifications;
+                localStorage.setItem('notifications', JSON.stringify(notifications));
+            }
+            showNotification('Восстановление выполнено! Обновите страницу.', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } catch(err) { 
+            showNotification('Неверный формат файла', 'error'); 
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// ======================== ЭКСПОРТ ОТЧЁТА В PDF ========================
+function exportReportToPDF() {
+    const content = document.getElementById('summaryReportContent');
+    if (!content) return;
+    const printWindow = window.open('', '_blank');
+    const styles = document.querySelector('style').innerHTML;
+    printWindow.document.write(`<html><head><title>Сводный отчёт</title><style>${styles} body{padding:20px;} .btn-add,.btn-export,.btn-print,.search-box,.filter-group,.pagination,.action-buttons{display:none;}</style></head><body><h1>Сводный отчёт IT-Куб</h1><p>Дата: ${new Date().toLocaleString('ru-RU')}</p>${content.innerHTML}</body></html>`);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+// ======================== ЗАВЕРШАЮЩИЕ ГЛОБАЛЬНЫЕ ФУНКЦИИ ========================
+window.openModal = openModal;
+window.saveModalData = saveModalData;
+window.closeModal = closeModal;
+window.deleteItem = deleteItem;
+window.closeConfirm = closeConfirm;
+window.confirmDelete = confirmDelete;
+window.filterTable = filterTable;
+window.filterByStatus = filterByStatus;
+window.filterByDateRange = filterByDateRange;
+window.sortTable = sortTable;
+window.exportTableToCSV = exportTableToCSV;
+window.printTable = printTable;
+window.changePage = changePage;
+window.setRowsPerPage = setRowsPerPage;
+window.downloadBackup = downloadBackup;
+window.uploadBackup = uploadBackup;
+window.restoreBackup = restoreBackup;
+window.toggleFavorite = toggleFavorite;
+window.toggleParticipationType = toggleParticipationType;
+window.handleFileUpload = handleFileUpload;
+window.exportReportToPDF = exportReportToPDF;
+window.generateSummaryReport = generateSummaryReport;
+window.generatePerformanceReport = generatePerformanceReport;
+window.renderCalendarTab = renderCalendarTab;
+window.renderLogTable = renderLogTable;
+window.addNotification = addNotification;
+window.markNotificationRead = markNotificationRead;
+window.toggleNotificationsPanel = toggleNotificationsPanel;
+window.globalSearch = globalSearch;
+window.toggleTheme = toggleTheme;
+window.logout = logout;
+window.renderAllTabs = renderAllTabs;
+window.updateStats = updateStats;
+window.loadAllData = loadAllData;
+
+// ======================== ЗАПУСК ПРИЛОЖЕНИЯ ========================
+document.addEventListener('DOMContentLoaded', () => {
+    init();
+});
+async function resetStudentPassword(id) {
+    if (!confirm('Сбросить пароль ученика на 321?')) return;
+    const result = await apiCall('updateStudent', 'PUT', { password: '321' }, id);
+    if (result && result.success) {
+        showNotification('Пароль сброшен на 321', 'success');
+        await renderAllTabs();
+    } else {
+        showNotification('Ошибка сброса', 'error');
+    }
+}
+
+
+// Сброс пароля пользователя
+async function resetUserPassword(login, requestId) {
+    const newPasswordInput = document.getElementById(`newPass_${requestId}`);
+    const newPassword = newPasswordInput ? newPasswordInput.value.trim() : '321';
+    
+    if (!confirm(`Сбросить пароль для пользователя "${login}" на "${newPassword}"?`)) return;
+    
+    try {
+        const res = await fetch(`api.php?action=resetUserPassword&login=${encodeURIComponent(login)}&new_password=${encodeURIComponent(newPassword)}`);
+        const data = await res.json();
+        if (data.success) {
+            showNotification(`Пароль для "${login}" сброшен на "${data.new_password}"`, 'success');
+            // Отмечаем заявку как обработанную
+            await markResetRequestDone(requestId);
+        } else {
+            showNotification(data.error || 'Ошибка сброса пароля', 'error');
+        }
+    } catch(e) {
+        console.error(e);
+        showNotification('Ошибка соединения с сервером', 'error');
+    }
+}
+
+// Отметить заявку как обработанную
+async function markResetRequestDone(id) {
+    try {
+        const res = await fetch(`api.php?action=updateResetRequestStatus&id=${id}&status=done`, { method: 'PUT' });
+        const data = await res.json();
+        if (data && data.success) {
+            showNotification('Заявка отмечена как обработанная', 'success');
+            loadResetRequests();
+        } else {
+            showNotification('Ошибка обновления статуса', 'error');
+        }
+    } catch(e) {
+        console.error('Ошибка:', e);
+        showNotification('Ошибка соединения с сервером', 'error');
+    }
+}
+
+// Проверка новых заявок (уведомления для администратора)
+async function checkPasswordResetRequests() {
+    try {
+        const res = await fetch('api.php?action=getPasswordResetRequests');
+        const requests = await res.json();
+        if (!requests || !requests.length) return;
+        const unreadCount = requests.filter(r => r.status === 'new').length;
+        if (unreadCount > 0) {
+            showNotification(`📩 Есть ${unreadCount} заявка(и) на восстановление пароля!`, 'info');
+        }
+    } catch(e) {
+        console.error('Ошибка проверки заявок:', e);
+    }
+}
+
+// Автоматическая проверка заявок (каждые 30 секунд)
+setTimeout(() => {
+    checkPasswordResetRequests();
+}, 1000);
+setInterval(checkPasswordResetRequests, 30000);
+
+// Инициализация загрузки заявок при открытии вкладки
+function initResetRequestsTab() {
+    const tabs = document.querySelectorAll('.admin-tab');
+    tabs.forEach(tab => {
+        if (tab.getAttribute('data-tab') === 'resetRequests') {
+            tab.addEventListener('click', () => {
+                setTimeout(() => loadResetRequests(), 100);
+            });
+        }
+    });
+}
+
+// Запускаем инициализацию после загрузки страницы
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initResetRequestsTab);
+} else {
+    initResetRequestsTab();
+}
+
+// Функция showNotification (если её нет в вашем коде)
+if (typeof showNotification !== 'function') {
+    function showNotification(message, type = 'success') {
+        const div = document.createElement('div');
+        div.style.cssText = `position:fixed; bottom:20px; right:20px; background:${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'}; color:white; padding:12px 24px; border-radius:12px; z-index:10000; font-size:14px; box-shadow:0 4px 12px rgba(0,0,0,0.15);`;
+        div.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${message}`;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 3000);
+    }
+}
+
+// Функция escapeHtml (если её нет)
+if (typeof escapeHtml !== 'function') {
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    }
+}
+// ======================== ВОССТАНОВЛЕНИЕ ПАРОЛЕЙ (НОВАЯ ВКЛАДКА) ========================
+
+async function renderResetRequestsTab() {
+    const container = document.getElementById('tab-resetRequests');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div class="section-header">
+            <h3><i class="fas fa-key"></i> Заявки на восстановление пароля</h3>
+            <button class="btn-add" onclick="refreshResetRequests()"><i class="fas fa-sync-alt"></i> Обновить</button>
+        </div>
+        <div id="resetRequestsTable" class="table-wrapper">
+            <div class="loading">Загрузка заявок...</div>
+        </div>
+        <div style="margin-top:30px; border-top:1px solid #e2e8f0; padding-top:20px;">
+            <h4><i class="fas fa-tools"></i> Ручной сброс пароля</h4>
+            <div class="filter-group">
+                <input type="text" id="manualResetLogin" placeholder="Логин пользователя" style="width:250px;">
+                <input type="text" id="manualResetPassword" placeholder="Новый пароль" value="321" style="width:150px;">
+                <button class="btn-add" onclick="manualResetPassword()"><i class="fas fa-key"></i> Сбросить пароль</button>
+            </div>
+        </div>
+    `;
+    await loadResetRequestsTable();
+}
+
+async function loadResetRequestsTable() {
+    const container = document.getElementById('resetRequestsTable');
+    if (!container) return;
+    
+    try {
+        const res = await fetch('api.php?action=getPasswordResetRequests');
+        const requests = await res.json();
+        
+        if (!requests || requests.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Нет заявок на восстановление пароля</p></div>';
+            return;
+        }
+        
+        let html = `<table class="uniform-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Логин</th>
+                    <th>Дата создания</th>
+                    <th>Статус</th>
+                    <th>Новый пароль</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>`;
+        
+        for (const req of requests) {
+            const statusText = req.status === 'new' ? '🟡 Новая' : '✅ Обработана';
+            const statusClass = req.status === 'new' ? 'status-pending' : 'status-approved';
+            html += `
+                <tr>
+                    <td>${escapeHtml(req.id)}</td>
+                    <td><strong>${escapeHtml(req.login)}</strong></td>
+                    <td>${escapeHtml(req.created_at)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td><input type="text" id="newPass_${req.id}" value="321" style="width:100px;" class="filter-select"></td>
+                    <td>
+                        <button class="btn-edit" onclick="resetUserPasswordFromRequest('${escapeHtml(req.login)}', ${req.id})"><i class="fas fa-key"></i> Сбросить</button>
+                        <button class="btn-sm" onclick="markResetRequestDone(${req.id})"><i class="fas fa-check"></i> Обработано</button>
+                    </td>
+                </tr>`;
+        }
+        
+        html += `</tbody></table></div>`;
+        container.innerHTML = html;
+        
+    } catch(e) {
+        console.error('Ошибка:', e);
+        container.innerHTML = '<div class="empty-state">Ошибка загрузки заявок: ' + e.message + '</div>';
+    }
+}
+async function markResetRequestDone(id) {
+    try {
+        await fetch(`api.php?action=updateResetRequestStatus&id=${id}&status=done`, { method: 'PUT' });
+        showNotification('Заявка отмечена как обработанная', 'success');
+        await loadResetRequestsTable();
+    } catch(e) {
+        showNotification('Ошибка', 'error');
+    }
+}
+
+async function manualResetPassword() {
+    const login = document.getElementById('manualResetLogin')?.value.trim();
+    const newPassword = document.getElementById('manualResetPassword')?.value.trim();
+    if (!login) {
+        showNotification('Введите логин', 'error');
+        return;
+    }
+    try {
+        const res = await fetch(`api.php?action=resetUserPassword&login=${encodeURIComponent(login)}&new_password=${encodeURIComponent(newPassword)}`);
+        const data = await res.json();
+        if (data.success) {
+            showNotification(`Пароль для "${login}" сброшен на "${data.new_password}"`, 'success');
+            document.getElementById('manualResetLogin').value = '';
+        } else {
+            showNotification(data.error || 'Пользователь не найден', 'error');
+        }
+    } catch(e) {
+        showNotification('Ошибка соединения', 'error');
+    }
+}
+
+function refreshResetRequests() {
+    loadResetRequestsTable();
+}
+</script>
+</body>
+</html>
